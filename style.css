@@ -1,18 +1,46 @@
 *, *::before, *::after { box-sizing: border-box; }
 
-/* Переменные для цветов, отступов и скруглений под тему доски */
+/* Светлая палитра: тёплая бумага и янтарный акцент */
 :root {
-  --bg: #f4f5f7;
+  color-scheme: light;
+  --bg: #fdf6ec;
   --surface: #ffffff;
-  --ink: #1a1a1a;
-  --muted: #5f6368;
-  --accent: #0056b3;
-  --border: #dadce0;
-  --radius: 8px;
+  --surface-2: #f6ecdd;
+  --ink: #231a12;
+  --muted: #6b5a49;
+  --accent: #b45309;
+  --accent-ink: #ffffff;
+  --border: #e4d5c1;
+  --todo: #b45309;
+  --doing: #1d4ed8;
+  --done: #15803d;
+  --danger: #b91c1c;
+  --radius: 12px;
   --gap: 16px;
+  --shadow: 0 2px 10px rgba(35, 26, 18, 0.08);
 }
 
-/* Базовые стили страницы и типографика для мобильных экранов от 320px */
+/* Тёмная тема: те же имена токенов, другие значения (пункт 12) */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #16120d;
+  --surface: #211b15;
+  --surface-2: #2c241c;
+  --ink: #f6efe6;
+  --muted: #b9a894;
+  --accent: #f59e0b;
+  --accent-ink: #1a1409;
+  --border: #3d3227;
+  --todo: #fbbf24;
+  --doing: #93c5fd;
+  --done: #86efac;
+  --danger: #fca5a5;
+  --radius: 12px;
+  --gap: 16px;
+  --shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+}
+
+/* База страницы: один столбик, текст 16px */
 body {
   margin: 0;
   font-family: system-ui, sans-serif;
@@ -22,109 +50,167 @@ body {
   background-color: var(--bg);
 }
 
-/* Сброс стандартных отступов у текстовых элементов и списков */
-h1, h2, h3, p, ul {
-  margin: 0;
-  padding: 0;
-}
+h1, h2, h3, h4, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+h1 { font-size: 26px; }
+h2 { font-size: 20px; }
+h3 { font-size: 17px; }
 
-ul {
-  list-style: none;
-}
-
-/* Шапка сайта: элементы в ряд с переносом на узких экранах */
-header {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--gap);
-  align-items: center;
-  padding: var(--gap);
-}
-
-/* Отступы для основного контента и подвала */
-main, footer {
-  padding: var(--gap);
-}
-
-/* Оформление секций доски, формы и подсказки как карточек */
-.board-section, .form-section, .hint-section {
-  background-color: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: var(--gap);
-  margin-bottom: var(--gap);
-}
-
-/* Сетка колонок доски: в базе всё в один столбик */
-.board-grid {
-  display: grid;
-  gap: var(--gap);
-}
-
-/* Заголовки колонок задач */
-.board-column h3 {
-  color: var(--muted);
-  font-size: 18px;
-  margin-bottom: var(--gap);
-}
-
-/* Сетка карточек внутри колонки: без указания колонок в базе */
-.list {
-  display: grid;
-  gap: var(--gap);
-}
-
-/* Форма новой задачи: элементы в ряд с переносом */
-.task-form {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--gap);
-  align-items: flex-end;
-}
-
-/* Подписи к полям формы */
-label {
-  display: block;
-  color: var(--muted);
-  font-size: 16px;
-  margin-bottom: 4px;
-}
-
-/* Поля ввода и кнопка: минимальная высота для удобства нажатия */
-input, button {
-  min-height: 44px;
-  font-size: 16px;
-  border-radius: var(--radius);
-  border: 1px solid var(--border);
-  padding: 0 var(--gap);
-  color: var(--ink);
-  background-color: var(--surface);
-}
-
-/* Стили для кнопки добавления задачи */
-button {
-  background-color: var(--accent);
-  color: var(--surface);
-  border-color: var(--accent);
-  cursor: pointer;
-}
-
-/* Видимый фокус для клавиатурной навигации */
+/* Видимый фокус для клавиатуры */
 :focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 
-/* Планшеты: сетка карточек в две колонки */
-@media (min-width: 640px) {
-  .list {
-    grid-template-columns: repeat(2, 1fr);
-  }
+/* Шапка на Flex с переносом */
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap);
+  padding: var(--gap);
+  background-color: var(--surface);
+  border-bottom: 1px solid var(--border);
 }
 
-/* Десктопы: сетка карточек в три колонки */
-@media (min-width: 1024px) {
-  .list {
-    grid-template-columns: repeat(3, 1fr);
-  }
+.brand { display: flex; align-items: center; gap: var(--gap); }
+.logo { width: 48px; height: 32px; color: var(--accent); }
+.tagline { color: var(--muted); }
+
+main { padding: var(--gap); display: grid; gap: var(--gap); }
+.site-footer { padding: var(--gap); color: var(--muted); }
+
+/* Панель-карточка раздела */
+.panel {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: var(--gap);
+  display: grid;
+  gap: var(--gap);
+}
+
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap);
+}
+
+.filter { display: flex; align-items: center; gap: 8px; }
+.filter input { width: 20px; height: 20px; accent-color: var(--accent); }
+.note { color: var(--muted); font-size: 15px; }
+.error { color: var(--danger); font-size: 15px; min-height: 22px; }
+
+/* Сетка колонок: в базе один столбик (пункт адаптива) */
+.board-grid { display: grid; gap: var(--gap); }
+
+.board-column {
+  background-color: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--gap);
+  display: grid;
+  gap: var(--gap);
+  align-content: start;
+}
+
+#col-todo { border-top: 4px solid var(--todo); }
+#col-doing { border-top: 4px solid var(--doing); }
+#col-done { border-top: 4px solid var(--done); }
+
+.count {
+  display: inline-block;
+  min-width: 28px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 15px;
+  text-align: center;
+}
+
+.list { display: grid; gap: var(--gap); }
+.empty { color: var(--muted); font-size: 15px; }
+
+/* Карточка на Flex: текст сверху, кнопки снизу.
+   transition стоит в базовом правиле, 160 мс (пункт 17) */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: transform 160ms ease, opacity 160ms ease;
+  animation: card-in 200ms ease;
+}
+
+/* Микроанимация 1: наведение */
+.card:hover { transform: translateY(-2px); }
+
+.card-title { font-size: 16px; }
+.card-due { color: var(--muted); font-size: 15px; }
+.card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Появление карточки: только opacity и transform (пункт 16) */
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Кнопки: не ниже 44px, transition в базовом правиле */
+.btn {
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 16px;
+  font-family: inherit;
+  color: var(--ink);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: transform 140ms ease, opacity 140ms ease;
+}
+
+/* Микроанимация 2: нажатие */
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.btn-primary { background-color: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn-ghost { background-color: transparent; }
+.btn-danger { color: var(--danger); border-color: var(--danger); }
+
+/* Форма: поля в ряд с переносом */
+.task-form { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--gap); }
+.field { display: grid; gap: 4px; }
+.field label { color: var(--muted); font-size: 15px; }
+
+input[type="text"], input[type="date"] {
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 16px;
+  font-family: inherit;
+  color: var(--ink);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+/* Планшет и десктоп: три колонки статусов в ряд */
+@media (min-width: 900px) {
+  .board-grid { grid-template-columns: repeat(3, 1fr); }
+  main { max-width: 1200px; margin: 0 auto; }
+}
+
+/* Уважение к системной настройке «уменьшить движение» (пункт 18, в конце файла) */
+@media (prefers-reduced-motion: reduce) {
+  .card { animation: none; transition: none; }
+  .card:hover { transform: none; }
+  .btn { transition: none; }
+  .btn:active { transform: none; }
 }
