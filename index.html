@@ -6,7 +6,7 @@
   <title>Дедлайн-доска</title>
   <link rel="stylesheet" href="style.css">
   <script>
-    /* ШАГ 1 ЗАПУСКА: тема до отрисовки, чтобы не было светлой вспышки (пункт 15).
+    /* ШАГ 1 ЗАПУСКА: тема до отрисовки, чтобы не было светлой вспышки.
        document.documentElement — это тег html. */
     try {
       const raw = localStorage.getItem("dedline-doska-v1");
@@ -17,7 +17,7 @@
         }
       }
     } catch (error) {
-      /* Хранилище закрыто или строка испорчена — остаётся светлая тема, страница не падает */
+      /* Хранилище закрыто или строка испорчена — остаётся светлая тема */
     }
   </script>
 </head>
@@ -94,7 +94,6 @@
     <section class="panel" aria-labelledby="hint-title">
       <h2 id="hint-title">Подсказка дня</h2>
       <p id="hint-text">Начни с самой сложной задачи, пока голова свежая.</p>
-      <p class="note">Совет приходит из сервиса Advice Slip на английском языке.</p>
     </section>
   </main>
 
