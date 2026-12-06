@@ -52,9 +52,9 @@ body {
 
 h1, h2, h3, h4, p, ul { margin: 0; padding: 0; }
 ul { list-style: none; }
-h1 { font-size: 26px; }
-h2 { font-size: 20px; }
-h3 { font-size: 17px; }
+h1 { font-size: 24px; line-height: 1.25; }
+h2 { font-size: 20px; line-height: 1.3; }
+h3 { font-size: 17px; line-height: 1.3; }
 
 /* Видимый фокус для клавиатуры */
 :focus-visible {
@@ -74,12 +74,13 @@ h3 { font-size: 17px; }
   border-bottom: 1px solid var(--border);
 }
 
-.brand { display: flex; align-items: center; gap: var(--gap); }
-.logo { width: 48px; height: 32px; color: var(--accent); }
-.tagline { color: var(--muted); }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-text { display: grid; gap: 2px; }
+.logo { width: 44px; height: 30px; color: var(--accent); flex-shrink: 0; }
+.tagline { color: var(--muted); font-size: 15px; }
 
 main { padding: var(--gap); display: grid; gap: var(--gap); }
-.site-footer { padding: var(--gap); color: var(--muted); }
+.site-footer { padding: var(--gap); color: var(--muted); font-size: 15px; }
 
 /* Панель-карточка раздела */
 .panel {
@@ -97,13 +98,19 @@ main { padding: var(--gap); display: grid; gap: var(--gap); }
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--gap);
+  gap: 12px;
 }
 
+/* Фильтр и подпись с границами недели выровнены по правому краю */
+.filter-box { display: grid; gap: 2px; justify-items: start; }
 .filter { display: flex; align-items: center; gap: 8px; }
-.filter input { width: 20px; height: 20px; accent-color: var(--accent); }
-.note { color: var(--muted); font-size: 15px; }
+.filter input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+.filter label { font-size: 15px; }
+
+.note { color: var(--muted); font-size: 14px; }
+.note:empty { display: none; }
 .error { color: var(--danger); font-size: 15px; min-height: 22px; }
+.problem { color: var(--danger); font-size: 15px; font-weight: bold; }
 
 /* Сетка колонок: в базе один столбик */
 .board-grid { display: grid; gap: var(--gap); }
@@ -112,29 +119,32 @@ main { padding: var(--gap); display: grid; gap: var(--gap); }
   background-color: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: var(--gap);
+  padding: 12px;
   display: grid;
-  gap: var(--gap);
+  gap: 12px;
   align-content: start;
 }
+
+/* Заголовок колонки и счётчик стоят на одной оси по центру */
+.board-column h3 { display: flex; align-items: center; gap: 8px; }
+.column-name { flex-grow: 1; }
 
 #col-todo { border-top: 4px solid var(--todo); }
 #col-doing { border-top: 4px solid var(--doing); }
 #col-done { border-top: 4px solid var(--done); }
 
 .count {
-  display: inline-block;
-  min-width: 28px;
-  padding: 0 8px;
+  min-width: 30px;
+  padding: 1px 8px;
   border-radius: 999px;
   background-color: var(--surface);
   border: 1px solid var(--border);
   color: var(--muted);
-  font-size: 15px;
+  font-size: 14px;
   text-align: center;
 }
 
-.list { display: grid; gap: var(--gap); }
+.list { display: grid; gap: 12px; }
 .empty { color: var(--muted); font-size: 15px; }
 
 /* Карточка на Flex: текст сверху, кнопки снизу.
@@ -154,9 +164,10 @@ main { padding: var(--gap); display: grid; gap: var(--gap); }
 /* Микроанимация 1: наведение */
 .card:hover { transform: translateY(-2px); }
 
-.card-title { font-size: 16px; }
-.card-due { color: var(--muted); font-size: 15px; }
+.card-title { font-size: 16px; overflow-wrap: break-word; }
+.card-due { color: var(--muted); font-size: 14px; }
 .card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.card-actions .btn { flex-grow: 1; padding: 0 10px; font-size: 15px; }
 
 /* Микроанимация 3: появление, только opacity и transform */
 @keyframes card-in {
@@ -185,13 +196,15 @@ main { padding: var(--gap); display: grid; gap: var(--gap); }
 .btn-ghost { background-color: transparent; }
 .btn-danger { color: var(--danger); border-color: var(--danger); }
 
-/* Форма: ряд полей и кнопки, снизу сообщение об ошибке */
-.task-form { display: grid; gap: 8px; }
-.form-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--gap); }
+/* Форма: в базе всё столбиком на всю ширину */
+.task-form { display: grid; gap: 6px; }
+.form-row { display: grid; gap: 12px; grid-template-columns: 1fr; }
 .field { display: grid; gap: 4px; }
 .field label { color: var(--muted); font-size: 15px; }
+.form-row .btn { width: 100%; }
 
 input[type="text"], input[type="date"] {
+  width: 100%;
   min-height: 44px;
   padding: 0 12px;
   font-size: 16px;
@@ -202,9 +215,13 @@ input[type="text"], input[type="date"] {
   border-radius: var(--radius);
 }
 
-input[type="text"] { min-width: 240px; }
+/* От 700px поля и кнопка в один ряд, выравнивание по нижней кромке */
+@media (min-width: 700px) {
+  .form-row { grid-template-columns: 2fr 1fr auto; align-items: end; }
+  .form-row .btn { width: auto; }
+}
 
-/* Десктоп: три колонки статусов в ряд */
+/* От 900px три колонки статусов в ряд */
 @media (min-width: 900px) {
   .board-grid { grid-template-columns: repeat(3, 1fr); }
   main { max-width: 1200px; margin: 0 auto; }
