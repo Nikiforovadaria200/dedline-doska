@@ -1,4 +1,4 @@
-v<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru" data-theme="light">
 <head>
   <meta charset="utf-8">
@@ -30,7 +30,7 @@ v<!DOCTYPE html>
         <rect x="17" y="2" width="13" height="28" rx="3" fill="currentColor" opacity="0.75"></rect>
         <rect x="33" y="10" width="13" height="20" rx="3" fill="currentColor"></rect>
       </svg>
-      <div>
+      <div class="brand-text">
         <h1>Дедлайн-доска</h1>
         <p class="tagline">Личные дела ученика: очередь, работа, готово</p>
       </div>
@@ -43,29 +43,32 @@ v<!DOCTYPE html>
     <section class="panel" aria-labelledby="board-title">
       <div class="panel-head">
         <h2 id="board-title">Доска</h2>
-        <div class="filter">
-          <input type="checkbox" id="week-filter">
-          <label for="week-filter">Только на этой неделе</label>
+        <div class="filter-box">
+          <div class="filter">
+            <input type="checkbox" id="week-filter">
+            <label for="week-filter">Только на этой неделе</label>
+          </div>
+          <p id="week-note" class="note"></p>
         </div>
       </div>
       <p id="storage-note" class="note"></p>
       <div class="board-grid" id="board-grid">
         <div class="board-column" id="col-todo">
-          <h3>Очередь <span class="count" id="count-todo">0</span></h3>
+          <h3><span class="column-name">Очередь</span><span class="count" id="count-todo">0</span></h3>
           <ul class="list" id="list-todo"></ul>
         </div>
         <div class="board-column" id="col-doing">
-          <h3>В работе <span class="count" id="count-doing">0</span></h3>
+          <h3><span class="column-name">В работе</span><span class="count" id="count-doing">0</span></h3>
           <ul class="list" id="list-doing"></ul>
         </div>
         <div class="board-column" id="col-done">
-          <h3>Готово <span class="count" id="count-done">0</span></h3>
+          <h3><span class="column-name">Готово</span><span class="count" id="count-done">0</span></h3>
           <ul class="list" id="list-done"></ul>
         </div>
       </div>
     </section>
 
-    <!-- Форма новой задачи: поля и кнопка в одном ряду, ошибка под ним -->
+    <!-- Форма: поля и кнопка выровнены по нижней кромке, ошибка под рядом -->
     <section class="panel" aria-labelledby="form-title">
       <h2 id="form-title">Новая задача</h2>
       <form class="task-form" id="task-form">
