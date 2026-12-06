@@ -7,6 +7,7 @@ const STATUSES = ["todo", "doing", "done"];
    Ключ — статус записи, значение — id списка в разметке. */
 const COLUMN_IDS = { todo: "list-todo", doing: "list-doing", done: "list-done" };
 const EMPTY_TEXT = "Пока пусто. Добавьте задачу в форме ниже — перетаскивать не нужно, есть кнопки статуса.";
+const EMPTY_WEEK_TEXT = "На этой неделе нет дел со сроком. Снимите галочку, чтобы увидеть все задачи.";
 
 /* Массив и настройки заполняются при запуске в конце файла */
 let tasks = [];
@@ -24,6 +25,7 @@ const titleError = document.querySelector("#title-error");
 const storageNote = document.querySelector("#storage-note");
 const themeButton = document.querySelector("#theme-toggle");
 const weekFilter = document.querySelector("#week-filter");
+const weekNote = document.querySelector("#week-note");
 const hintText = document.querySelector("#hint-text");
 
 /* ===== Вывод сообщений с проверкой элемента ===== */
@@ -32,7 +34,21 @@ function showError(text) {
 }
 
 function showNote() {
-  if (storageNote !== null) storageNote.textContent = noteMessage;
+  if (storageNote === null) return;
+  storageNote.textContent = noteMessage;
+  if (noteMessage === "") storageNote.classList.remove("problem");
+  else storageNote.classList.add("problem");
+}
+
+/* ===== Проверка разметки: какие id не нашлись ===== */
+function missingElements() {
+  const needed = ["#task-form", "#task-title", "#task-date", "#board-grid",
+    "#list-todo", "#list-doing", "#list-done"];
+  let missing = "";
+  for (const selector of needed) {
+    if (document.querySelector(selector) === null) missing = missing + selector + " ";
+  }
+  return missing;
 }
 
 /* ===== Защитное чтение: три уровня проверки ===== */
@@ -147,8 +163,26 @@ function weekRange() {
   let shift = weekday - 1;
   if (weekday === 0) shift = 6;
   const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - shift);
-  const sunday = new Date(today.getFullYear(), today.getMonth(), monday.getDate() + 6);
+  /* ИСПРАВЛЕНО: воскресенье считаем от года и месяца ПОНЕДЕЛЬНИКА.
+     Раньше брали текущий месяц, и на стыке месяцев диапазон раздувался на пять недель. */
+  const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
   return { from: toDateString(monday), to: toDateString(sunday) };
+}
+
+/* Из 2026-12-06 делаем 06.12 для подписи под галочкой */
+function shortDate(text) {
+  const parts = text.split("-");
+  return parts[2] + "." + parts[1];
+}
+
+function showWeekNote() {
+  if (weekNote === null) return;
+  if (settings.filter !== "week") {
+    weekNote.textContent = "";
+    return;
+  }
+  const range = weekRange();
+  weekNote.textContent = "Неделя: " + shortDate(range.from) + "–" + shortDate(range.to);
 }
 
 function visibleTasks() {
@@ -175,6 +209,8 @@ function actionName(action) {
 /* ===== Отрисовка: источник истины — массив tasks ===== */
 function renderBoard() {
   const shown = visibleTasks();
+  let emptyMessage = EMPTY_TEXT;
+  if (settings.filter === "week") emptyMessage = EMPTY_WEEK_TEXT;
 
   for (const status of STATUSES) {
     const columnTasks = shown.filter((task) => task.status === status);
@@ -185,7 +221,7 @@ function renderBoard() {
     if (counter !== null) counter.textContent = String(columnTasks.length);
 
     if (columnTasks.length === 0) {
-      list.innerHTML = '<li class="empty">' + EMPTY_TEXT + "</li>";
+      list.innerHTML = '<li class="empty">' + emptyMessage + "</li>";
       continue;
     }
 
@@ -217,6 +253,7 @@ function renderBoard() {
       }
     }
   }
+  showWeekNote();
 }
 
 /* ===== Действия: меняем массив, сохраняем, перерисовываем ===== */
@@ -340,18 +377,30 @@ async function loadHint() {
 }
 
 /* ===== ЗАПУСК: тема → чтение → массив → отрисовка =====
-   Шаг 1 (тема) выполнен в head файла index.html — до первой отрисовки. */
+   Шаг 1 (тема) выполнен в head файла index.html — до первой отрисовки.
+   Всё обёрнуто в try/catch: любая ошибка покажется на странице, а не только в консоли. */
+try {
+  const missing = missingElements();
+  if (missing !== "") {
+    noteMessage = "В разметке не найдены элементы: " + missing +
+      ". Похоже, index.html и script.js разных версий — замените оба файла целиком.";
+    showNote();
+  } else {
+    /* Шаг 2. Чтение из хранилища — один раз */
+    const saved = readState();
 
-/* Шаг 2. Чтение из хранилища — один раз */
-const saved = readState();
+    /* Шаг 3. Массив и настройки */
+    tasks = prepareTasks(saved.tasks);
+    settings = saved.settings;
 
-/* Шаг 3. Массив и настройки */
-tasks = prepareTasks(saved.tasks);
-settings = saved.settings;
-
-/* Шаг 4. Отрисовка */
-applyTheme(settings.theme);
-if (weekFilter !== null) weekFilter.checked = settings.filter === "week";
-showNote();
-renderBoard();
-loadHint();
+    /* Шаг 4. Отрисовка */
+    applyTheme(settings.theme);
+    if (weekFilter !== null) weekFilter.checked = settings.filter === "week";
+    showNote();
+    renderBoard();
+    loadHint();
+  }
+} catch (error) {
+  noteMessage = "Ошибка запуска: " + error.message;
+  showNote();
+}
