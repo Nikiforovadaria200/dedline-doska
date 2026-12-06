@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+v<!DOCTYPE html>
 <html lang="ru" data-theme="light">
 <head>
   <meta charset="utf-8">
@@ -65,35 +65,30 @@
       </div>
     </section>
 
-    <!-- Форма новой задачи -->
+    <!-- Форма новой задачи: поля и кнопка в одном ряду, ошибка под ним -->
     <section class="panel" aria-labelledby="form-title">
       <h2 id="form-title">Новая задача</h2>
       <form class="task-form" id="task-form">
-        <div class="field">
-          <label for="task-title">Название задачи</label>
-          <input type="text" id="task-title" name="task-title" required aria-describedby="title-error">
-          <p id="title-error" class="error"></p>
+        <div class="form-row">
+          <div class="field">
+            <label for="task-title">Название задачи</label>
+            <input type="text" id="task-title" name="task-title" required aria-describedby="title-error">
+          </div>
+          <div class="field">
+            <label for="task-date">Срок</label>
+            <input type="date" id="task-date" name="task-date">
+          </div>
+          <button type="submit" class="btn btn-primary">Добавить</button>
         </div>
-        <div class="field">
-          <label for="task-date">Срок</label>
-          <input type="date" id="task-date" name="task-date">
-        </div>
-        <button type="submit" class="btn btn-primary">Добавить</button>
+        <p id="title-error" class="error"></p>
       </form>
     </section>
 
-    <!-- Черновики из API -->
-    <section class="panel" aria-labelledby="draft-title">
-      <h2 id="draft-title">Черновики из API</h2>
-      <p class="note">Учебный список дел из JSONPlaceholder. Все черновики попадают в «Очередь».</p>
-      <button type="button" id="load-drafts" class="btn">Загрузить черновики</button>
-      <p id="draft-status" class="note"></p>
-    </section>
-
-    <!-- Подсказка дня -->
+    <!-- Подсказка дня: новый совет при каждой перезагрузке -->
     <section class="panel" aria-labelledby="hint-title">
       <h2 id="hint-title">Подсказка дня</h2>
       <p id="hint-text">Начни с самой сложной задачи, пока голова свежая.</p>
+      <p class="note">Совет приходит из сервиса Advice Slip на английском. Без сети показывается русский запасной совет.</p>
     </section>
   </main>
 
