@@ -1,6 +1,6 @@
 /* ===== Настройки проекта ===== */
 const STORAGE_KEY = "dedline-doska-v1";
-const TODOS_URL = "https://jsonplaceholder.typicode.com/todos?_limit=5";
+const ADVICE_URL = "https://api.adviceslip.com/advice";
 const STATUSES = ["todo", "doing", "done"];
 
 /* ОТВЕТ НА ВОПРОС ЗАЛУ: здесь решается, в какую колонку попадёт карточка.
@@ -24,8 +24,7 @@ const titleError = document.querySelector("#title-error");
 const storageNote = document.querySelector("#storage-note");
 const themeButton = document.querySelector("#theme-toggle");
 const weekFilter = document.querySelector("#week-filter");
-const draftsButton = document.querySelector("#load-drafts");
-const draftStatus = document.querySelector("#draft-status");
+const hintText = document.querySelector("#hint-text");
 
 /* ===== Вывод сообщений с проверкой элемента ===== */
 function showError(text) {
@@ -34,10 +33,6 @@ function showError(text) {
 
 function showNote() {
   if (storageNote !== null) storageNote.textContent = noteMessage;
-}
-
-function showDraftStatus(text) {
-  if (draftStatus !== null) draftStatus.textContent = text;
 }
 
 /* ===== Защитное чтение: три уровня проверки ===== */
@@ -299,61 +294,49 @@ if (weekFilter !== null) {
   });
 }
 
-/* ===== API: чужие поля только внутри normalizeDrafts ===== */
-function normalizeDrafts(data) {
-  const result = [];
-  if (Array.isArray(data) === false) return result;
-  for (const item of data) {
-    if (item === null || typeof item !== "object") continue;
-    let title = "";
-    if (typeof item.title === "string") title = item.title.trim();
-    if (title === "") continue;
-    result.push({ id: "t" + Date.now() + result.length, title: title, due: "", status: "todo" });
-  }
-  return result;
+/* ===== API совета дня: чужие поля только внутри pickAdvice ===== */
+function pickAdvice(data) {
+  if (data === null || typeof data !== "object") return "";
+  if (data.slip === null || typeof data.slip !== "object") return "";
+  if (typeof data.slip.advice !== "string") return "";
+  return data.slip.advice.trim();
 }
 
-async function readFallback() {
+/* Запасной русский совет из локального файла, тоже случайный */
+async function readFallbackHint() {
   try {
     const response = await fetch("data/fallback.json");
-    if (response.ok === false) return [];
+    if (response.ok === false) return "";
     const data = await response.json();
-    return normalizeDrafts(data);
+    if (Array.isArray(data) === false) return "";
+    if (data.length === 0) return "";
+    /* Math.random даёт число от 0 до 1, умножаем на длину и округляем вниз */
+    const index = Math.floor(Math.random() * data.length);
+    const item = data[index];
+    if (item === null || typeof item !== "object") return "";
+    if (typeof item.title !== "string") return "";
+    return item.title.trim();
   } catch (error) {
-    return [];
+    return "";
   }
 }
 
-async function loadDrafts() {
-  showDraftStatus("Загружаем черновики…");
-  let drafts = [];
+async function loadHint() {
+  if (hintText === null) return;
+  let text = "";
   try {
-    const response = await fetch(TODOS_URL);
+    /* ?t= и текущее время не дают браузеру подсунуть вчерашний ответ из памяти */
+    const response = await fetch(ADVICE_URL + "?t=" + Date.now());
     if (response.ok === true) {
       const data = await response.json();
-      drafts = normalizeDrafts(data);
+      text = pickAdvice(data);
     }
   } catch (error) {
-    drafts = [];
+    text = "";
   }
-  /* Сеть не ответила — берём локальный файл заготовок */
-  if (drafts.length === 0) drafts = await readFallback();
-  if (drafts.length === 0) {
-    showDraftStatus("Черновики недоступны. Добавьте задачу вручную.");
-    return;
-  }
-  for (const draft of drafts) {
-    tasks.push(draft);
-  }
-  saveState();
-  renderBoard();
-  showDraftStatus("Добавлено черновиков: " + drafts.length + ". Все они в «Очереди».");
-}
-
-if (draftsButton !== null) {
-  draftsButton.addEventListener("click", () => {
-    loadDrafts();
-  });
+  /* Сеть не ответила — берём локальный запасной совет */
+  if (text === "") text = await readFallbackHint();
+  if (text !== "") hintText.textContent = text;
 }
 
 /* ===== ЗАПУСК: тема → чтение → массив → отрисовка =====
@@ -371,3 +354,4 @@ applyTheme(settings.theme);
 if (weekFilter !== null) weekFilter.checked = settings.filter === "week";
 showNote();
 renderBoard();
+loadHint();
