@@ -167,6 +167,12 @@ main { padding: var(--gap); display: grid; gap: var(--gap); }
 .error { color: var(--danger); font-size: 15px; min-height: 22px; }
 .problem { color: var(--danger); font-size: 15px; font-weight: bold; }
 
+/* Блок приёма учёбы */
+.hint-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+#hint-text { font-size: 17px; }
+.hint-link { color: var(--accent); font-size: 15px; }
+.hint-link:hover { color: var(--ink); }
+
 /* Сетка колонок: в базе один столбик */
 .board-grid { display: grid; gap: var(--gap); }
 

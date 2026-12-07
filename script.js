@@ -1,15 +1,32 @@
 /* ===== Настройки проекта ===== */
 const STORAGE_KEY = "dedline-doska-v1";
-const ADVICE_URL = "https://api.adviceslip.com/advice";
 const STATUSES = ["todo", "doing", "done"];
 
-/* ОТВЕТ НА ВОПРОС ЗАЛУ: здесь решается, в какую колонку попадёт карточка.
-   Ключ — статус записи, значение — id списка в разметке. */
+/* Внешний API: русская Википедия. origin=* разрешает запрос из браузера. */
+const WIKI_API = "https://ru.wikipedia.org/w/api.php";
+const WIKI_PAGE = "https://ru.wikipedia.org/wiki/";
+const ADVICE_URL = "https://api.adviceslip.com/advice";
+const TIPS_URL = "data/tips.json";
+
+/* Названия статей о приёмах учёбы — из них выбираем случайную */
+const STUDY_TOPICS = [
+  "Метод Помодоро",
+  "Интервальное повторение",
+  "Кривая забывания",
+  "Мнемоника",
+  "Конспект",
+  "Скорочтение",
+  "Прокрастинация"
+];
+
+const TEXT_LIMIT = 320;
+const LAST_RESORT_TIP = "Начни с самой сложной задачи, пока голова свежая.";
+
+/* ОТВЕТ НА ВОПРОС ЗАЛУ: здесь решается, в какую колонку попадёт карточка. */
 const COLUMN_IDS = { todo: "list-todo", doing: "list-doing", done: "list-done" };
 const EMPTY_TEXT = "Пока пусто. Добавьте задачу в форме ниже — перетаскивать не нужно, есть кнопки статуса.";
 const EMPTY_WEEK_TEXT = "На этой неделе нет дел со сроком. Снимите галочку, чтобы увидеть все задачи.";
 
-/* Массив и настройки заполняются при запуске в конце файла */
 let tasks = [];
 let settings = { theme: "light", filter: "all" };
 let noteMessage = "";
@@ -20,15 +37,20 @@ const titleInput = document.querySelector("#task-title");
 const dueInput = document.querySelector("#task-date");
 const boardGrid = document.querySelector("#board-grid");
 
-/* ===== Необязательные элементы: могут отсутствовать, это не должно ронять страницу ===== */
+/* ===== Необязательные элементы ===== */
 const titleError = document.querySelector("#title-error");
 const storageNote = document.querySelector("#storage-note");
 const themeButton = document.querySelector("#theme-toggle");
 const weekFilter = document.querySelector("#week-filter");
 const weekNote = document.querySelector("#week-note");
 const hintText = document.querySelector("#hint-text");
+const hintTopic = document.querySelector("#hint-topic");
+const hintSource = document.querySelector("#hint-source");
+const hintLink = document.querySelector("#hint-link");
+const nextTipButton = document.querySelector("#next-tip");
+const enButton = document.querySelector("#en-advice");
 
-/* ===== Вывод сообщений с проверкой элемента ===== */
+/* ===== Сообщения ===== */
 function showError(text) {
   if (titleError !== null) titleError.textContent = text;
 }
@@ -40,7 +62,6 @@ function showNote() {
   else storageNote.classList.add("problem");
 }
 
-/* ===== Проверка разметки: какие id не нашлись ===== */
 function missingElements() {
   const needed = ["#task-form", "#task-title", "#task-date", "#board-grid",
     "#list-todo", "#list-doing", "#list-done"];
@@ -98,7 +119,6 @@ function readState() {
   return { tasks: list, settings: prepareSettings(data.settings) };
 }
 
-/* Отсутствующее поле получает значение по умолчанию */
 function prepareTasks(list) {
   const result = [];
   for (const item of list) {
@@ -122,11 +142,10 @@ function prepareTasks(list) {
   return result;
 }
 
-/* ===== Сохранение: вызывается после каждого изменения ===== */
+/* ===== Сохранение после каждого изменения ===== */
 function saveState() {
   const state = { tasks: tasks, settings: settings };
   try {
-    /* null, 2 — отступы, чтобы JSON читался глазами */
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state, null, 2));
   } catch (error) {
     noteMessage = "Не удалось сохранить. Изменения видны только до перезагрузки.";
@@ -147,7 +166,7 @@ function applyTheme(theme) {
   }
 }
 
-/* ===== Даты строками YYYY-MM-DD в местном времени ===== */
+/* ===== Даты строками YYYY-MM-DD ===== */
 function toDateString(date) {
   const year = date.getFullYear();
   let month = String(date.getMonth() + 1);
@@ -163,13 +182,11 @@ function weekRange() {
   let shift = weekday - 1;
   if (weekday === 0) shift = 6;
   const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - shift);
-  /* Воскресенье считаем от года и месяца ПОНЕДЕЛЬНИКА,
-     иначе на стыке месяцев диапазон раздувается на пять недель. */
+  /* Воскресенье от года и месяца ПОНЕДЕЛЬНИКА, иначе на стыке месяцев диапазон раздувается */
   const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
   return { from: toDateString(monday), to: toDateString(sunday) };
 }
 
-/* Из 2026-12-06 делаем 06.12 для подписи под галочкой */
 function shortDate(text) {
   const parts = text.split("-");
   return parts[2] + "." + parts[1];
@@ -190,7 +207,6 @@ function visibleTasks() {
   const range = weekRange();
   return tasks.filter((task) => {
     if (task.due === "") return false;
-    /* строки одного формата сравниваются как даты */
     return task.due >= range.from && task.due <= range.to;
   });
 }
@@ -207,7 +223,7 @@ function actionName(action) {
   return "Удалить задачу";
 }
 
-/* ===== Отрисовка: источник истины — массив tasks ===== */
+/* ===== Отрисовка доски ===== */
 function renderBoard() {
   const shown = visibleTasks();
   let emptyMessage = EMPTY_TEXT;
@@ -216,7 +232,7 @@ function renderBoard() {
   for (const status of STATUSES) {
     const columnTasks = shown.filter((task) => task.status === status);
     const list = document.querySelector("#" + COLUMN_IDS[status]);
-    if (list === null) continue; /* колонки нет в разметке — пропускаем, не падаем */
+    if (list === null) continue;
 
     const counter = document.querySelector("#count-" + status);
     if (counter !== null) counter.textContent = String(columnTasks.length);
@@ -226,8 +242,6 @@ function renderBoard() {
       continue;
     }
 
-    /* Одно присваивание innerHTML на колонку: пустые узлы.
-       Три кнопки статуса позволяют двигать задачу и вперёд, и назад. */
     list.innerHTML = columnTasks.map(() => {
       return '<li class="card">' +
         '<h4 class="card-title"></h4>' +
@@ -252,7 +266,6 @@ function renderBoard() {
       for (const button of buttons) {
         const action = button.dataset.action;
         button.setAttribute("aria-label", actionName(action) + ": " + task.title);
-        /* Кнопка текущего статуса недоступна — видно, где задача стоит сейчас */
         if (action === task.status) button.disabled = true;
       }
     }
@@ -260,7 +273,7 @@ function renderBoard() {
   showWeekNote();
 }
 
-/* ===== Действия: меняем массив, сохраняем, перерисовываем ===== */
+/* ===== Действия над записью ===== */
 function moveTask(id, status) {
   const task = tasks.find((item) => item.id === id);
   if (task === undefined) return;
@@ -280,9 +293,7 @@ function deleteTask(id) {
   renderBoard();
 }
 
-/* ===== Обработчики: каждый вешается только если элемент найден ===== */
-
-/* Один обработчик на всю доску: делегирование через closest */
+/* ===== Обработчики ===== */
 if (boardGrid !== null) {
   boardGrid.addEventListener("click", (event) => {
     const button = event.target.closest("button[data-action]");
@@ -335,7 +346,98 @@ if (weekFilter !== null) {
   });
 }
 
-/* ===== API совета дня: чужие поля только внутри pickAdvice ===== */
+/* ===== Общие помощники для текста ===== */
+function pickRandom(list) {
+  if (Array.isArray(list) === false) return null;
+  if (list.length === 0) return null;
+  const index = Math.floor(Math.random() * list.length);
+  return list[index];
+}
+
+/* Обрезаем длинный текст по последнему пробелу, чтобы не рвать слово */
+function shortText(text, limit) {
+  if (text.length <= limit) return text;
+  const cut = text.slice(0, limit);
+  const lastSpace = cut.lastIndexOf(" ");
+  if (lastSpace === -1) return cut + "…";
+  return cut.slice(0, lastSpace) + "…";
+}
+
+function showTip(title, text, source, link) {
+  if (hintTopic !== null) hintTopic.textContent = title;
+  if (hintText !== null) hintText.textContent = text;
+  if (hintSource !== null) hintSource.textContent = source;
+  if (hintLink !== null) hintLink.setAttribute("href", link);
+}
+
+/* ===== Чужие поля Википедии живут только внутри pickExtract ===== */
+function pickExtract(data) {
+  if (data === null || typeof data !== "object") return "";
+  if (data.query === null || typeof data.query !== "object") return "";
+  if (data.query.pages === null || typeof data.query.pages !== "object") return "";
+  /* Страницы лежат объектом с числовым ключом, берём первый ключ */
+  const keys = Object.keys(data.query.pages);
+  if (keys.length === 0) return "";
+  const page = data.query.pages[keys[0]];
+  if (page === null || typeof page !== "object") return "";
+  if (typeof page.extract !== "string") return "";
+  return page.extract.trim();
+}
+
+/* Запасной русский совет из нашего файла, если API недоступен */
+async function loadLocalTip() {
+  let item = null;
+  try {
+    const response = await fetch(TIPS_URL + "?t=" + Date.now());
+    if (response.ok === true) {
+      const data = await response.json();
+      item = pickRandom(data);
+    }
+  } catch (error) {
+    item = null;
+  }
+  if (item !== null && typeof item === "object" && typeof item.title === "string") {
+    let topic = "Учёба";
+    if (typeof item.topic === "string" && item.topic.trim() !== "") topic = item.topic;
+    showTip(topic, item.title.trim(),
+      "Википедия не ответила. Показан запасной совет из data/tips.json.",
+      "https://ru.wikipedia.org");
+    return;
+  }
+  showTip("Учёба", LAST_RESORT_TIP,
+    "Ни API, ни файл советов не загрузились. Показан совет из кода.",
+    "https://ru.wikipedia.org");
+}
+
+/* Главный запрос: случайная статья о приёме учёбы из русской Википедии */
+async function loadStudyTip() {
+  const topic = pickRandom(STUDY_TOPICS);
+  showTip("Википедия", "Загружаем приём учёбы…", "Запрос к внешнему API.", WIKI_PAGE + encodeURIComponent(topic));
+
+  let text = "";
+  try {
+    /* encodeURIComponent превращает русские буквы и пробелы в безопасный адрес */
+    const url = WIKI_API + "?action=query&format=json&origin=*" +
+      "&prop=extracts&exintro=1&explaintext=1&redirects=1&titles=" + encodeURIComponent(topic);
+    const response = await fetch(url);
+    if (response.ok === true) {
+      const data = await response.json();
+      text = pickExtract(data);
+    }
+  } catch (error) {
+    text = "";
+  }
+
+  if (text === "") {
+    await loadLocalTip();
+    return;
+  }
+  showTip(topic, shortText(text, TEXT_LIMIT),
+    "Текст загружен из русской Википедии, статья «" + topic + "».",
+    WIKI_PAGE + encodeURIComponent(topic));
+}
+
+/* ===== Второй сервис курса: английский совет по кнопке ===== */
 function pickAdvice(data) {
   if (data === null || typeof data !== "object") return "";
   if (data.slip === null || typeof data.slip !== "object") return "";
@@ -343,30 +445,10 @@ function pickAdvice(data) {
   return data.slip.advice.trim();
 }
 
-/* Запасной русский совет из локального файла, тоже случайный */
-async function readFallbackHint() {
-  try {
-    const response = await fetch("data/fallback.json");
-    if (response.ok === false) return "";
-    const data = await response.json();
-    if (Array.isArray(data) === false) return "";
-    if (data.length === 0) return "";
-    /* Math.random даёт число от 0 до 1, умножаем на длину и округляем вниз */
-    const index = Math.floor(Math.random() * data.length);
-    const item = data[index];
-    if (item === null || typeof item !== "object") return "";
-    if (typeof item.title !== "string") return "";
-    return item.title.trim();
-  } catch (error) {
-    return "";
-  }
-}
-
-async function loadHint() {
-  if (hintText === null) return;
+async function loadAdvice() {
+  showTip("Advice Slip", "Загружаем совет…", "Запрос к внешнему API.", "https://api.adviceslip.com");
   let text = "";
   try {
-    /* ?t= и текущее время не дают браузеру подсунуть вчерашний ответ из памяти */
     const response = await fetch(ADVICE_URL + "?t=" + Date.now());
     if (response.ok === true) {
       const data = await response.json();
@@ -375,14 +457,29 @@ async function loadHint() {
   } catch (error) {
     text = "";
   }
-  /* Сеть не ответила — берём локальный запасной совет */
-  if (text === "") text = await readFallbackHint();
-  if (text !== "") hintText.textContent = text;
+  if (text === "") {
+    await loadStudyTip();
+    return;
+  }
+  showTip("Advice Slip", text,
+    "Случайный совет из внешнего сервиса Advice Slip, на английском.",
+    "https://api.adviceslip.com");
+}
+
+if (nextTipButton !== null) {
+  nextTipButton.addEventListener("click", () => {
+    loadStudyTip();
+  });
+}
+
+if (enButton !== null) {
+  enButton.addEventListener("click", () => {
+    loadAdvice();
+  });
 }
 
 /* ===== ЗАПУСК: тема → чтение → массив → отрисовка =====
-   Шаг 1 (тема) выполнен в head файла index.html — до первой отрисовки.
-   Всё обёрнуто в try/catch: любая ошибка покажется на странице, а не только в консоли. */
+   Шаг 1 (тема) выполнен в head файла index.html — до первой отрисовки. */
 try {
   const missing = missingElements();
   if (missing !== "") {
@@ -402,7 +499,7 @@ try {
     if (weekFilter !== null) weekFilter.checked = settings.filter === "week";
     showNote();
     renderBoard();
-    loadHint();
+    loadStudyTip();
   }
 } catch (error) {
   noteMessage = "Ошибка запуска: " + error.message;
