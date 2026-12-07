@@ -163,8 +163,8 @@ function weekRange() {
   let shift = weekday - 1;
   if (weekday === 0) shift = 6;
   const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - shift);
-  /* ИСПРАВЛЕНО: воскресенье считаем от года и месяца ПОНЕДЕЛЬНИКА.
-     Раньше брали текущий месяц, и на стыке месяцев диапазон раздувался на пять недель. */
+  /* Воскресенье считаем от года и месяца ПОНЕДЕЛЬНИКА,
+     иначе на стыке месяцев диапазон раздувается на пять недель. */
   const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
   return { from: toDateString(monday), to: toDateString(sunday) };
 }
@@ -201,6 +201,7 @@ function dueText(due) {
 }
 
 function actionName(action) {
+  if (action === "todo") return "Вернуть в очередь";
   if (action === "doing") return "Перевести в работу";
   if (action === "done") return "Отметить готовой";
   return "Удалить задачу";
@@ -225,12 +226,14 @@ function renderBoard() {
       continue;
     }
 
-    /* Одно присваивание innerHTML на колонку: пустые узлы */
+    /* Одно присваивание innerHTML на колонку: пустые узлы.
+       Три кнопки статуса позволяют двигать задачу и вперёд, и назад. */
     list.innerHTML = columnTasks.map(() => {
       return '<li class="card">' +
         '<h4 class="card-title"></h4>' +
         '<p class="card-due"></p>' +
         '<div class="card-actions">' +
+        '<button type="button" class="btn" data-action="todo">В очередь</button>' +
         '<button type="button" class="btn" data-action="doing">В работу</button>' +
         '<button type="button" class="btn" data-action="done">Готово</button>' +
         '<button type="button" class="btn btn-danger" data-action="delete">Удалить</button>' +
@@ -249,6 +252,7 @@ function renderBoard() {
       for (const button of buttons) {
         const action = button.dataset.action;
         button.setAttribute("aria-label", actionName(action) + ": " + task.title);
+        /* Кнопка текущего статуса недоступна — видно, где задача стоит сейчас */
         if (action === task.status) button.disabled = true;
       }
     }
