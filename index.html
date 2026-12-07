@@ -92,11 +92,19 @@
       </form>
     </section>
 
-    <!-- Подсказка дня: новый совет при каждой перезагрузке -->
+    <!-- Приём учёбы: текст приходит из русской Википедии -->
     <section class="panel" aria-labelledby="hint-title">
-      <h2 id="hint-title">Подсказка дня</h2>
-      <p id="hint-text">Начни с самой сложной задачи, пока голова свежая.</p>
-      <p class="note">Совет приходит из сервиса Advice Slip на английском. Без сети показывается русский запасной совет.</p>
+      <div class="panel-head">
+        <h2 id="hint-title">Приём учёбы</h2>
+        <div class="hint-actions">
+          <button type="button" id="next-tip" class="btn btn-primary">Другой приём</button>
+          <button type="button" id="en-advice" class="btn">Совет на английском</button>
+        </div>
+      </div>
+      <p id="hint-topic" class="note"></p>
+      <p id="hint-text">Загружаем приём учёбы из Википедии…</p>
+      <p><a id="hint-link" class="hint-link" href="https://ru.wikipedia.org" target="_blank" rel="noopener">Открыть статью</a></p>
+      <p id="hint-source" class="note"></p>
     </section>
   </main>
 
