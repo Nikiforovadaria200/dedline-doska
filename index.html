@@ -22,12 +22,17 @@
   </script>
 </head>
 <body>
-  <!-- Шапка: логотип, название, переключатель темы -->
+  <!-- Шапка-герой: градиент, полосатая текстура, призрачный логотип справа -->
   <header class="site-header">
+    <svg class="hero-ghost" viewBox="0 0 48 32" aria-hidden="true" focusable="false">
+      <rect x="1" y="6" width="13" height="24" rx="3" fill="currentColor"></rect>
+      <rect x="17" y="2" width="13" height="28" rx="3" fill="currentColor"></rect>
+      <rect x="33" y="10" width="13" height="20" rx="3" fill="currentColor"></rect>
+    </svg>
     <div class="brand">
       <svg class="logo" viewBox="0 0 48 32" role="img" aria-label="Логотип: три колонки доски">
-        <rect x="1" y="6" width="13" height="24" rx="3" fill="currentColor" opacity="0.45"></rect>
-        <rect x="17" y="2" width="13" height="28" rx="3" fill="currentColor" opacity="0.75"></rect>
+        <rect x="1" y="6" width="13" height="24" rx="3" fill="currentColor" opacity="0.5"></rect>
+        <rect x="17" y="2" width="13" height="28" rx="3" fill="currentColor" opacity="0.8"></rect>
         <rect x="33" y="10" width="13" height="20" rx="3" fill="currentColor"></rect>
       </svg>
       <div class="brand-text">
@@ -35,7 +40,7 @@
         <p class="tagline">Личные дела ученика: очередь, работа, готово</p>
       </div>
     </div>
-    <button type="button" id="theme-toggle" class="btn btn-ghost" aria-pressed="false">Тёмная тема</button>
+    <button type="button" id="theme-toggle" class="btn btn-onhero" aria-pressed="false">Тёмная тема</button>
   </header>
 
   <main>
