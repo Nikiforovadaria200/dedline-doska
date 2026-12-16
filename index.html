@@ -22,28 +22,25 @@
   </script>
 </head>
 <body>
-  <!-- Шапка-герой: градиент, полосатая текстура, призрачный логотип справа -->
+  <!-- Шапка: фон на всю ширину, содержимое в той же колонке, что и доска -->
   <header class="site-header">
-    <svg class="hero-ghost" viewBox="0 0 48 32" aria-hidden="true" focusable="false">
-      <rect x="1" y="6" width="13" height="24" rx="3" fill="currentColor"></rect>
-      <rect x="17" y="2" width="13" height="28" rx="3" fill="currentColor"></rect>
-      <rect x="33" y="10" width="13" height="20" rx="3" fill="currentColor"></rect>
-    </svg>
-    <div class="brand">
-      <svg class="logo" viewBox="0 0 48 32" role="img" aria-label="Логотип: три колонки доски">
-        <rect x="1" y="6" width="13" height="24" rx="3" fill="currentColor" opacity="0.5"></rect>
-        <rect x="17" y="2" width="13" height="28" rx="3" fill="currentColor" opacity="0.8"></rect>
-        <rect x="33" y="10" width="13" height="20" rx="3" fill="currentColor"></rect>
-      </svg>
-      <div class="brand-text">
-        <h1>Дедлайн-доска</h1>
-        <p class="tagline">Личные дела ученика: очередь, работа, готово</p>
+    <div class="wrap header-inner">
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 48 32" role="img" aria-label="Логотип: три колонки доски">
+          <rect x="1" y="6" width="13" height="24" rx="3" fill="currentColor" opacity="0.55"></rect>
+          <rect x="17" y="2" width="13" height="28" rx="3" fill="currentColor" opacity="0.8"></rect>
+          <rect x="33" y="10" width="13" height="20" rx="3" fill="currentColor"></rect>
+        </svg>
+        <div class="brand-text">
+          <h1>Дедлайн-доска</h1>
+          <p class="tagline">Личные дела ученика: очередь, работа, готово</p>
+        </div>
       </div>
+      <button type="button" id="theme-toggle" class="btn btn-onhero" aria-pressed="false">Тёмная тема</button>
     </div>
-    <button type="button" id="theme-toggle" class="btn btn-onhero" aria-pressed="false">Тёмная тема</button>
   </header>
 
-  <main>
+  <main class="wrap">
     <!-- Доска: фильтр и три колонки статусов -->
     <section class="panel" aria-labelledby="board-title">
       <div class="panel-head">
@@ -73,17 +70,23 @@
       </div>
     </section>
 
-    <!-- Форма: поля и кнопка выровнены по нижней кромке, ошибка под рядом -->
+    <!-- Форма: счётчик символов стоит в строке подписи, выравнивание не ломается -->
     <section class="panel" aria-labelledby="form-title">
       <h2 id="form-title">Новая задача</h2>
       <form class="task-form" id="task-form">
         <div class="form-row">
           <div class="field">
-            <label for="task-title">Название задачи</label>
-            <input type="text" id="task-title" name="task-title" required aria-describedby="title-error">
+            <div class="label-row">
+              <label for="task-title">Название задачи</label>
+              <span id="title-count" class="counter">0 / 40</span>
+            </div>
+            <input type="text" id="task-title" name="task-title" required maxlength="40"
+                   aria-describedby="title-error title-count">
           </div>
           <div class="field">
-            <label for="task-date">Срок</label>
+            <div class="label-row">
+              <label for="task-date">Срок</label>
+            </div>
             <input type="date" id="task-date" name="task-date">
           </div>
           <button type="submit" class="btn btn-primary">Добавить</button>
@@ -92,7 +95,7 @@
       </form>
     </section>
 
-    <!-- Приём учёбы: текст приходит из русской Википедии -->
+    <!-- Приём учёбы: текст из русской Википедии, разворачивается кнопкой -->
     <section class="panel" aria-labelledby="hint-title">
       <div class="panel-head">
         <h2 id="hint-title">Приём учёбы</h2>
@@ -103,14 +106,30 @@
       </div>
       <p id="hint-topic" class="note"></p>
       <p id="hint-text">Загружаем приём учёбы из Википедии…</p>
-      <p><a id="hint-link" class="hint-link" href="https://ru.wikipedia.org" target="_blank" rel="noopener">Открыть статью</a></p>
+      <div class="hint-foot">
+        <button type="button" id="hint-toggle" class="btn btn-link" aria-expanded="false" hidden>Читать полностью</button>
+        <a id="hint-link" class="hint-link" href="https://ru.wikipedia.org" target="_blank" rel="noopener">Открыть статью</a>
+      </div>
       <p id="hint-source" class="note"></p>
     </section>
   </main>
 
-  <!-- Подвал -->
+  <!-- Подвал: автор и школа -->
   <footer class="site-footer">
-    <p>Учебный проект школьника. Данные хранятся только в этом браузере.</p>
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <svg class="footer-logo" viewBox="0 0 48 32" aria-hidden="true" focusable="false">
+          <rect x="1" y="6" width="13" height="24" rx="3" fill="currentColor" opacity="0.55"></rect>
+          <rect x="17" y="2" width="13" height="28" rx="3" fill="currentColor" opacity="0.8"></rect>
+          <rect x="33" y="10" width="13" height="20" rx="3" fill="currentColor"></rect>
+        </svg>
+        <div class="footer-text">
+          <p class="footer-name">Никифорова Дарья</p>
+          <p class="footer-school">ЧОУ «Точка будущего»</p>
+        </div>
+      </div>
+      <p class="footer-year">© 2026</p>
+    </div>
   </footer>
 
   <script src="script.js"></script>
