@@ -8,7 +8,6 @@ const WIKI_PAGE = "https://ru.wikipedia.org/wiki/";
 const ADVICE_URL = "https://api.adviceslip.com/advice";
 const TIPS_URL = "data/tips.json";
 
-/* Названия статей о приёмах учёбы — из них выбираем случайную */
 const STUDY_TOPICS = [
   "Метод Помодоро",
   "Интервальное повторение",
@@ -20,6 +19,8 @@ const STUDY_TOPICS = [
 ];
 
 const TEXT_LIMIT = 320;
+const MAX_TITLE = 40;      /* предел символов в названии задачи */
+const NEAR_LIMIT = 35;     /* с этого числа счётчик становится красным */
 const LAST_RESORT_TIP = "Начни с самой сложной задачи, пока голова свежая.";
 
 /* ОТВЕТ НА ВОПРОС ЗАЛУ: здесь решается, в какую колонку попадёт карточка. */
@@ -31,6 +32,10 @@ let tasks = [];
 let settings = { theme: "light", filter: "all" };
 let noteMessage = "";
 
+/* Полный текст совета и признак, раскрыт ли он */
+let tipFull = "";
+let tipOpen = false;
+
 /* ===== Обязательные элементы ===== */
 const form = document.querySelector("#task-form");
 const titleInput = document.querySelector("#task-title");
@@ -39,6 +44,7 @@ const boardGrid = document.querySelector("#board-grid");
 
 /* ===== Необязательные элементы ===== */
 const titleError = document.querySelector("#title-error");
+const titleCount = document.querySelector("#title-count");
 const storageNote = document.querySelector("#storage-note");
 const themeButton = document.querySelector("#theme-toggle");
 const weekFilter = document.querySelector("#week-filter");
@@ -47,6 +53,7 @@ const hintText = document.querySelector("#hint-text");
 const hintTopic = document.querySelector("#hint-topic");
 const hintSource = document.querySelector("#hint-source");
 const hintLink = document.querySelector("#hint-link");
+const hintToggle = document.querySelector("#hint-toggle");
 const nextTipButton = document.querySelector("#next-tip");
 const enButton = document.querySelector("#en-advice");
 
@@ -70,6 +77,15 @@ function missingElements() {
     if (document.querySelector(selector) === null) missing = missing + selector + " ";
   }
   return missing;
+}
+
+/* ===== Счётчик символов в названии ===== */
+function updateCounter() {
+  if (titleCount === null) return;
+  const length = titleInput.value.length;
+  titleCount.textContent = length + " / " + MAX_TITLE;
+  if (length >= NEAR_LIMIT) titleCount.classList.add("near");
+  else titleCount.classList.remove("near");
 }
 
 /* ===== Защитное чтение: три уровня проверки ===== */
@@ -119,6 +135,7 @@ function readState() {
   return { tasks: list, settings: prepareSettings(data.settings) };
 }
 
+/* Отсутствующее поле получает значение по умолчанию, длинное название обрезается */
 function prepareTasks(list) {
   const result = [];
   for (const item of list) {
@@ -126,6 +143,7 @@ function prepareTasks(list) {
     let title = "";
     if (typeof item.title === "string") title = item.title.trim();
     if (title === "") continue;
+    if (title.length > MAX_TITLE) title = title.slice(0, MAX_TITLE);
 
     let id = "";
     if (typeof item.id === "string" && item.id !== "") id = item.id;
@@ -293,7 +311,7 @@ function deleteTask(id) {
   renderBoard();
 }
 
-/* ===== Обработчики ===== */
+/* ===== Обработчики доски, формы, темы, фильтра ===== */
 if (boardGrid !== null) {
   boardGrid.addEventListener("click", (event) => {
     const button = event.target.closest("button[data-action]");
@@ -319,12 +337,26 @@ if (form !== null) {
       titleInput.focus();
       return;
     }
+    /* Второй слой проверки длины: первый — атрибут maxlength в разметке */
+    if (title.length > MAX_TITLE) {
+      showError("Название длиннее " + MAX_TITLE + " символов. Сократите его.");
+      titleInput.focus();
+      return;
+    }
     showError("");
     tasks.push({ id: "t" + Date.now(), title: title, due: dueInput.value, status: "todo" });
     saveState();
     renderBoard();
     form.reset();
+    updateCounter();
     titleInput.focus();
+  });
+}
+
+if (titleInput !== null) {
+  titleInput.addEventListener("input", () => {
+    updateCounter();
+    if (titleError !== null && titleError.textContent !== "") showError("");
   });
 }
 
@@ -346,7 +378,7 @@ if (weekFilter !== null) {
   });
 }
 
-/* ===== Общие помощники для текста ===== */
+/* ===== Помощники для текста совета ===== */
 function pickRandom(list) {
   if (Array.isArray(list) === false) return null;
   if (list.length === 0) return null;
@@ -354,7 +386,7 @@ function pickRandom(list) {
   return list[index];
 }
 
-/* Обрезаем длинный текст по последнему пробелу, чтобы не рвать слово */
+/* Обрезаем по последнему пробелу, чтобы не рвать слово */
 function shortText(text, limit) {
   if (text.length <= limit) return text;
   const cut = text.slice(0, limit);
@@ -363,11 +395,43 @@ function shortText(text, limit) {
   return cut.slice(0, lastSpace) + "…";
 }
 
-function showTip(title, text, source, link) {
-  if (hintTopic !== null) hintTopic.textContent = title;
-  if (hintText !== null) hintText.textContent = text;
+/* Показываем совет: короткий или полный, кнопка появляется только когда есть что раскрывать */
+function paintTip() {
+  if (hintText === null) return;
+  if (tipOpen === true) hintText.textContent = tipFull;
+  else hintText.textContent = shortText(tipFull, TEXT_LIMIT);
+
+  if (hintToggle === null) return;
+  if (tipFull.length > TEXT_LIMIT) {
+    hintToggle.hidden = false;
+    if (tipOpen === true) {
+      hintToggle.textContent = "Свернуть";
+      hintToggle.setAttribute("aria-expanded", "true");
+    } else {
+      hintToggle.textContent = "Читать полностью";
+      hintToggle.setAttribute("aria-expanded", "false");
+    }
+  } else {
+    hintToggle.hidden = true;
+    hintToggle.setAttribute("aria-expanded", "false");
+  }
+}
+
+function showTip(topic, text, source, link) {
+  tipFull = text;
+  tipOpen = false;
+  if (hintTopic !== null) hintTopic.textContent = topic;
   if (hintSource !== null) hintSource.textContent = source;
   if (hintLink !== null) hintLink.setAttribute("href", link);
+  paintTip();
+}
+
+if (hintToggle !== null) {
+  hintToggle.addEventListener("click", () => {
+    if (tipOpen === true) tipOpen = false;
+    else tipOpen = true;
+    paintTip();
+  });
 }
 
 /* ===== Чужие поля Википедии живут только внутри pickExtract ===== */
@@ -412,7 +476,8 @@ async function loadLocalTip() {
 /* Главный запрос: случайная статья о приёме учёбы из русской Википедии */
 async function loadStudyTip() {
   const topic = pickRandom(STUDY_TOPICS);
-  showTip("Википедия", "Загружаем приём учёбы…", "Запрос к внешнему API.", WIKI_PAGE + encodeURIComponent(topic));
+  showTip("Википедия", "Загружаем приём учёбы…", "Запрос к внешнему API.",
+    WIKI_PAGE + encodeURIComponent(topic));
 
   let text = "";
   try {
@@ -432,7 +497,7 @@ async function loadStudyTip() {
     await loadLocalTip();
     return;
   }
-  showTip(topic, shortText(text, TEXT_LIMIT),
+  showTip(topic, text,
     "Текст загружен из русской Википедии, статья «" + topic + "».",
     WIKI_PAGE + encodeURIComponent(topic));
 }
@@ -497,6 +562,7 @@ try {
     /* Шаг 4. Отрисовка */
     applyTheme(settings.theme);
     if (weekFilter !== null) weekFilter.checked = settings.filter === "week";
+    updateCounter();
     showNote();
     renderBoard();
     loadStudyTip();
