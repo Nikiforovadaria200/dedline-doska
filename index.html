@@ -41,28 +41,31 @@
   </header>
 
   <main class="wrap">
-    <!-- Доска: фильтр, сортировка и три колонки статусов -->
+    <!-- Доска: два одинаковых инструмента и три колонки статусов -->
     <section class="panel" aria-labelledby="board-title">
       <div class="panel-head">
         <h2 id="board-title">Доска</h2>
         <div class="board-tools">
-          <div class="filter-box">
-            <div class="filter">
+          <div class="tool">
+            <span class="tool-label">Фильтр</span>
+            <label class="tool-control tool-check" for="week-filter">
               <input type="checkbox" id="week-filter">
-              <label for="week-filter">Только на этой неделе</label>
-            </div>
-            <p id="week-note" class="note"></p>
+              <span>Только на этой неделе</span>
+            </label>
           </div>
-          <div class="sort-box">
-            <label for="sort-mode">Сортировка</label>
-            <select id="sort-mode">
+          <div class="tool">
+            <label class="tool-label" for="sort-mode">Сортировка</label>
+            <select id="sort-mode" class="tool-control">
               <option value="new">Сначала новые</option>
               <option value="due">Сначала близкие сроки</option>
             </select>
           </div>
         </div>
       </div>
-      <p class="note">Задачи со сроком меньше двух дней помечены как важные.</p>
+      <div class="board-notes">
+        <p id="week-note" class="note"></p>
+        <p class="note">Задачи со сроком меньше двух дней помечены как важные.</p>
+      </div>
       <p id="storage-note" class="note"></p>
       <div class="board-grid" id="board-grid">
         <div class="board-column" id="col-todo">
