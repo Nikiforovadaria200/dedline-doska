@@ -41,7 +41,7 @@
   </header>
 
   <main class="wrap">
-    <!-- Доска: два одинаковых инструмента и три колонки статусов -->
+    <!-- Доска: фильтр и три колонки статусов, порядок всегда «новые сверху» -->
     <section class="panel" aria-labelledby="board-title">
       <div class="panel-head">
         <h2 id="board-title">Доска</h2>
@@ -53,18 +53,11 @@
               <span>Только на этой неделе</span>
             </label>
           </div>
-          <div class="tool">
-            <label class="tool-label" for="sort-mode">Сортировка</label>
-            <select id="sort-mode" class="tool-control">
-              <option value="new">Сначала новые</option>
-              <option value="due">Сначала близкие сроки</option>
-            </select>
-          </div>
         </div>
       </div>
       <div class="board-notes">
         <p id="week-note" class="note"></p>
-        <p class="note">Задачи со сроком меньше двух дней помечены как важные.</p>
+        <p class="note">Новые задачи сверху. Задачи со сроком меньше двух дней помечены как важные.</p>
       </div>
       <p id="storage-note" class="note"></p>
       <div class="board-grid" id="board-grid">
