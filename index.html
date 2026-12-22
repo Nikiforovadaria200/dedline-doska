@@ -41,18 +41,28 @@
   </header>
 
   <main class="wrap">
-    <!-- Доска: фильтр и три колонки статусов -->
+    <!-- Доска: фильтр, сортировка и три колонки статусов -->
     <section class="panel" aria-labelledby="board-title">
       <div class="panel-head">
         <h2 id="board-title">Доска</h2>
-        <div class="filter-box">
-          <div class="filter">
-            <input type="checkbox" id="week-filter">
-            <label for="week-filter">Только на этой неделе</label>
+        <div class="board-tools">
+          <div class="filter-box">
+            <div class="filter">
+              <input type="checkbox" id="week-filter">
+              <label for="week-filter">Только на этой неделе</label>
+            </div>
+            <p id="week-note" class="note"></p>
           </div>
-          <p id="week-note" class="note"></p>
+          <div class="sort-box">
+            <label for="sort-mode">Сортировка</label>
+            <select id="sort-mode">
+              <option value="new">Сначала новые</option>
+              <option value="due">Сначала близкие сроки</option>
+            </select>
+          </div>
         </div>
       </div>
+      <p class="note">Задачи со сроком меньше двух дней помечены как важные.</p>
       <p id="storage-note" class="note"></p>
       <div class="board-grid" id="board-grid">
         <div class="board-column" id="col-todo">
@@ -85,12 +95,13 @@
           </div>
           <div class="field">
             <div class="label-row">
-              <label for="task-date">Срок</label>
+              <label for="task-date">Сдать до</label>
             </div>
-            <input type="date" id="task-date" name="task-date">
+            <input type="date" id="task-date" name="task-date" aria-describedby="date-hint">
           </div>
           <button type="submit" class="btn btn-primary">Добавить</button>
         </div>
+        <p id="date-hint" class="note">Дата дедлайна: до какого числа нужно сдать работу.</p>
         <p id="title-error" class="error"></p>
       </form>
     </section>
