@@ -1,74 +1,82 @@
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none; }
 
-/* Светлая палитра: пастель вокруг глубокого индиго */
+/* Светлая тема: мягкая дымка вместо чистого белого, приглушённый синий текст */
 :root {
   color-scheme: light;
-  --bg: #eef9f8;
-  --surface: #ffffff;
-  --surface-2: #dff3f1;
-  --ink: #0a1b8c;
-  --muted: #5c6aa8;
-  --border: #c3d6f2;
-  --accent: #3e5fbe;
+  --bg: #edf3f3;
+  --surface: #fafcfc;
+  --surface-2: #e2eeed;
+  --ink: #2c3a63;
+  --muted: #6b7799;
+  --border: #ccd9e8;
+  --accent: #4f6bab;
   --accent-ink: #ffffff;
-  --danger: #b0567f;
-  --todo: #9bb9f0;
-  --doing: #c0b0ee;
-  --done: #93d8c6;
-  --badge-todo: #e9f0fd;
-  --badge-doing: #f0ebfc;
-  --badge-done: #e4f6f0;
-  --grad-hero: linear-gradient(100deg, #0a1b8c 0%, #4a68c8 52%, #a8c4ef 100%);
-  --grad-primary: linear-gradient(100deg, #0a1b8c, #3e5fbe);
-  --grad-todo: linear-gradient(90deg, #9bb9f0, #d6e5fb);
-  --grad-doing: linear-gradient(90deg, #c0b0ee, #e6defa);
-  --grad-done: linear-gradient(90deg, #93d8c6, #d5f1e9);
-  --hero-ink: #f5f9ff;
-  --hero-muted: #d5e3fa;
-  --hero-stripe: rgba(255, 255, 255, 0.05);
-  --glow: rgba(155, 185, 240, 0.35);
-  --track: #e4f2f0;
-  --thumb: #bcd2f0;
-  --thumb-hover: #9bb9f0;
+  --danger: #a76a86;
+  --todo: #a8c0e8;
+  --doing: #c3b6e4;
+  --done: #9dd3c2;
+  --badge-todo: #e9f0f9;
+  --badge-doing: #efeafa;
+  --badge-done: #e6f4ef;
+  --urgent: #9d5c7c;
+  --urgent-bg: #fbeef3;
+  --overdue: #8f4f68;
+  --overdue-bg: #f8e6ec;
+  --grad-hero: linear-gradient(100deg, #3b4a7d 0%, #6d84bd 52%, #b3c6e4 100%);
+  --grad-primary: linear-gradient(100deg, #44558c, #5a6ea8);
+  --grad-todo: linear-gradient(90deg, #a8c0e8, #d9e5f4);
+  --grad-doing: linear-gradient(90deg, #c3b6e4, #e6e0f5);
+  --grad-done: linear-gradient(90deg, #9dd3c2, #d7efe7);
+  --hero-ink: #f4f7fc;
+  --hero-muted: #d3ddef;
+  --hero-stripe: rgba(255, 255, 255, 0.04);
+  --glow: rgba(140, 165, 210, 0.28);
+  --track: #e4eeee;
+  --thumb: #c2d2e4;
+  --thumb-hover: #a8c0e8;
   --radius: 14px;
   --gap: 16px;
-  --shadow: 0 2px 12px rgba(10, 27, 140, 0.06);
+  --shadow: 0 2px 12px rgba(44, 58, 99, 0.06);
 }
 
-/* Тёмная тема: те же имена токенов, приглушённые пастельные акценты */
+/* Тёмная тема: те же имена токенов, фон приподнят, акценты приглушены */
 html[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #101733;
-  --surface: #1a2246;
-  --surface-2: #232c56;
-  --ink: #e6ecfa;
-  --muted: #a3b0d8;
-  --border: #35406e;
-  --accent: #a9c0f5;
-  --accent-ink: #16204a;
-  --danger: #e5a3bf;
-  --todo: #9bb9f0;
-  --doing: #c0b0ee;
-  --done: #93d8c6;
-  --badge-todo: #26325c;
-  --badge-doing: #2e2a58;
-  --badge-done: #1f3d४a;
-  --grad-hero: linear-gradient(100deg, #0a1230 0%, #1c2a5e 55%, #3b4f8c 100%);
-  --grad-primary: linear-gradient(100deg, #9bb9f0, #c9dbfa);
-  --grad-todo: linear-gradient(90deg, #6d8ad0, #9bb9f0);
-  --grad-doing: linear-gradient(90deg, #8f7cc8, #c0b0ee);
-  --grad-done: linear-gradient(90deg, #5fae9c, #93d8c6);
-  --hero-ink: #e9effc;
-  --hero-muted: #b3c1e4;
-  --hero-stripe: rgba(255, 255, 255, 0.035);
-  --glow: rgba(169, 192, 245, 0.22);
-  --track: #1a2246;
-  --thumb: #3b4778;
-  --thumb-hover: #6d8ad0;
+  --bg: #1b2138;
+  --surface: #232a45;
+  --surface-2: #2c3454;
+  --ink: #d9dfef;
+  --muted: #9aa5c4;
+  --border: #3c4568;
+  --accent: #9fb6e4;
+  --accent-ink: #1e2540;
+  --danger: #dda3ba;
+  --todo: #9fb6e4;
+  --doing: #bfb0e0;
+  --done: #96cdbb;
+  --badge-todo: #2b3459;
+  --badge-doing: #322e56;
+  --badge-done: #23403c;
+  --urgent: #dda3bf;
+  --urgent-bg: #3a2b3a;
+  --overdue: #e8b3c6;
+  --overdue-bg: #402c38;
+  --grad-hero: linear-gradient(100deg, #1e2540 0%, #303c66 55%, #4a5885 100%);
+  --grad-primary: linear-gradient(100deg, #9fb6e4, #c3d3ee);
+  --grad-todo: linear-gradient(90deg, #6a80b8, #9fb6e4);
+  --grad-doing: linear-gradient(90deg, #8b7bb8, #bfb0e0);
+  --grad-done: linear-gradient(90deg, #5c9d8c, #96cdbb);
+  --hero-ink: #e2e8f6;
+  --hero-muted: #adb9d8;
+  --hero-stripe: rgba(255, 255, 255, 0.03);
+  --glow: rgba(159, 182, 228, 0.20);
+  --track: #232a45;
+  --thumb: #3f4a70;
+  --thumb-hover: #6a80b8;
   --radius: 14px;
   --gap: 16px;
-  --shadow: 0 2px 14px rgba(0, 0, 0, 0.32);
+  --shadow: 0 2px 14px rgba(0, 0, 0, 0.25);
 }
 
 /* Полоса прокрутки в цветах проекта */
@@ -130,16 +138,16 @@ h3 { font-size: 17px; line-height: 1.3; }
   color: var(--hero-ink);
 }
 
-.brand { display: flex; align-items: center; gap: 12px; }
-.brand-text { display: grid; gap: 3px; }
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.brand-text { display: grid; gap: 3px; min-width: 0; }
 .logo { width: 44px; height: 30px; color: var(--hero-ink); flex-shrink: 0; }
-/* Описание не растягивается на всё окно */
 .tagline { color: var(--hero-muted); font-size: 15px; max-width: 46ch; }
 
 main.wrap { padding-top: var(--gap); padding-bottom: var(--gap); display: grid; gap: var(--gap); }
 
-/* Панель с градиентной полосой сверху */
+/* Панель. min-width: 0 разрешает сетке сжиматься уже содержимого */
 .panel {
+  min-width: 0;
   background-color: var(--surface);
   background-image: var(--grad-primary);
   background-size: 100% 4px;
@@ -155,32 +163,37 @@ main.wrap { padding-top: var(--gap); padding-bottom: var(--gap); display: grid; 
 .panel-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
 }
 
-.filter-box { display: grid; gap: 2px; justify-items: start; }
+/* Фильтр и сортировка: на телефоне столбиком, на широком экране рядом */
+.board-tools { display: grid; gap: 10px; min-width: 0; }
+.filter-box { display: grid; gap: 2px; justify-items: start; min-width: 0; }
 .filter { display: flex; align-items: center; gap: 8px; }
-.filter input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+.filter input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); flex-shrink: 0; }
 .filter label { font-size: 15px; }
+.sort-box { display: grid; gap: 4px; min-width: 0; }
+.sort-box label { color: var(--muted); font-size: 15px; }
 
-.note { color: var(--muted); font-size: 14px; }
+.note { color: var(--muted); font-size: 14px; overflow-wrap: break-word; }
 .note:empty { display: none; }
 .error { color: var(--danger); font-size: 15px; min-height: 22px; }
 .problem { color: var(--danger); font-size: 15px; font-weight: bold; }
 
 /* Блок приёма учёбы */
-.hint-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.hint-actions { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
 #hint-text { font-size: 17px; overflow-wrap: break-word; }
 .hint-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .hint-link { color: var(--accent); font-size: 15px; }
 .hint-link:hover { color: var(--ink); }
 
 /* Сетка колонок: в базе один столбик */
-.board-grid { display: grid; gap: var(--gap); }
+.board-grid { display: grid; gap: var(--gap); min-width: 0; }
 
 .board-column {
+  min-width: 0;
   background-color: var(--surface-2);
   background-size: 100% 5px;
   background-repeat: no-repeat;
@@ -197,9 +210,9 @@ main.wrap { padding-top: var(--gap); padding-bottom: var(--gap); display: grid; 
 #col-done { background-image: var(--grad-done); }
 
 .board-column h3 { display: flex; align-items: center; gap: 8px; }
-.column-name { flex-grow: 1; }
+.column-name { flex-grow: 1; min-width: 0; }
 
-/* Счётчик: текст всегда глубокий, различие даёт пастельная подложка */
+/* Счётчик: текст основной, различие даёт мягкая подложка и обводка */
 .count {
   min-width: 30px;
   padding: 1px 8px;
@@ -208,17 +221,19 @@ main.wrap { padding-top: var(--gap); padding-bottom: var(--gap); display: grid; 
   font-size: 14px;
   font-weight: bold;
   text-align: center;
+  flex-shrink: 0;
 }
 
 #count-todo { background-color: var(--badge-todo); border: 1px solid var(--todo); }
 #count-doing { background-color: var(--badge-doing); border: 1px solid var(--doing); }
 #count-done { background-color: var(--badge-done); border: 1px solid var(--done); }
 
-.list { display: grid; gap: 12px; }
-.empty { color: var(--muted); font-size: 15px; }
+.list { display: grid; gap: 12px; min-width: 0; }
+.empty { color: var(--muted); font-size: 15px; overflow-wrap: break-word; }
 
 /* Карточка. transition в базовом правиле, только transform и opacity */
 .card {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -237,10 +252,23 @@ main.wrap { padding-top: var(--gap); padding-bottom: var(--gap); display: grid; 
   border-color: var(--accent);
 }
 
+/* Срочная задача: мягкая розовая подложка и полоса слева */
+.card.urgent {
+  background-color: var(--urgent-bg);
+  border-left: 4px solid var(--urgent);
+}
+
+.card.overdue {
+  background-color: var(--overdue-bg);
+  border-left: 4px solid var(--overdue);
+}
+
 .card-title { font-size: 16px; overflow-wrap: break-word; }
-.card-due { color: var(--muted); font-size: 14px; }
-.card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.card-actions .btn { flex-grow: 1; min-width: 92px; padding: 0 10px; font-size: 15px; }
+.card-due { color: var(--muted); font-size: 14px; overflow-wrap: break-word; }
+.card-flag { color: var(--urgent); font-size: 13px; font-weight: bold; }
+.card.overdue .card-flag { color: var(--overdue); }
+.card-actions { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.card-actions .btn { flex-grow: 1; min-width: 84px; padding: 0 10px; font-size: 15px; }
 
 /* Микроанимация 3: появление */
 @keyframes card-in {
@@ -281,7 +309,7 @@ main.wrap { padding-top: var(--gap); padding-bottom: var(--gap); display: grid; 
   background-color: var(--surface);
 }
 
-/* Главная кнопка: глубокий индиго, белый текст читается в обеих темах */
+/* Главная кнопка: спокойный синий, текст читается в обеих темах */
 .btn-primary {
   background-image: var(--grad-primary);
   color: var(--accent-ink);
@@ -317,17 +345,20 @@ main.wrap { padding-top: var(--gap); padding-bottom: var(--gap); display: grid; 
 }
 
 /* Форма */
-.task-form { display: grid; gap: 6px; }
-.form-row { display: grid; gap: 12px; grid-template-columns: 1fr; }
-.field { display: grid; gap: 4px; }
+.task-form { display: grid; gap: 6px; min-width: 0; }
+.form-row { display: grid; gap: 12px; grid-template-columns: 1fr; min-width: 0; }
+.field { display: grid; gap: 4px; min-width: 0; }
 .label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-height: 22px; }
 .field label { color: var(--muted); font-size: 15px; }
-.counter { color: var(--muted); font-size: 13px; }
+.counter { color: var(--muted); font-size: 13px; flex-shrink: 0; }
 .counter.near { color: var(--danger); font-weight: bold; }
 .form-row .btn { width: 100%; }
 
-input[type="text"], input[type="date"] {
+/* Поля: min-width: 0 и max-width не дают вылезти за границу панели */
+input[type="text"], input[type="date"], select {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   min-height: 44px;
   padding: 0 12px;
   font-size: 16px;
@@ -338,7 +369,17 @@ input[type="text"], input[type="date"] {
   border-radius: var(--radius);
 }
 
-input[type="text"]:hover, input[type="date"]:hover { border-color: var(--accent); }
+/* У даты на iPhone своё оформление с большой минимальной шириной — снимаем его */
+input[type="date"] {
+  -webkit-appearance: none;
+  appearance: none;
+  text-align: left;
+}
+
+/* Внутренний текст даты в Safari прижимаем к левому краю */
+::-webkit-date-and-time-value { text-align: left; }
+
+input[type="text"]:hover, input[type="date"]:hover, select:hover { border-color: var(--accent); }
 
 /* Подвал: всё по центру, год под школой */
 .site-footer {
@@ -365,11 +406,12 @@ input[type="text"]:hover, input[type="date"]:hover { border-color: var(--accent)
 .footer-school { color: var(--muted); font-size: 15px; }
 .footer-year { color: var(--muted); font-size: 14px; }
 
-/* От 700px поля и кнопка в ряд, выравнивание по нижней кромке */
+/* От 700px поля и кнопка в ряд, фильтр и сортировка рядом */
 @media (min-width: 700px) {
   .form-row { grid-template-columns: 2fr 1fr auto; align-items: end; }
   .form-row .btn { width: auto; }
   .header-inner { padding-top: 26px; padding-bottom: 26px; }
+  .board-tools { grid-template-columns: auto auto; align-items: start; gap: var(--gap); }
 }
 
 /* От 900px три колонки статусов в ряд */
