@@ -31,7 +31,7 @@ const EMPTY_TEXT = "Пока пусто. Добавьте задачу в фор
 const EMPTY_WEEK_TEXT = "На этой неделе нет дел со сроком. Снимите галочку, чтобы увидеть все задачи.";
 
 let tasks = [];
-let settings = { theme: "light", filter: "all", sort: "new" };
+let settings = { theme: "light", filter: "all" };
 let noteMessage = "";
 let tipFull = "";
 let tipOpen = false;
@@ -49,7 +49,6 @@ const storageNote = document.querySelector("#storage-note");
 const themeButton = document.querySelector("#theme-toggle");
 const weekFilter = document.querySelector("#week-filter");
 const weekNote = document.querySelector("#week-note");
-const sortSelect = document.querySelector("#sort-mode");
 const hintText = document.querySelector("#hint-text");
 const hintTopic = document.querySelector("#hint-topic");
 const hintSource = document.querySelector("#hint-source");
@@ -91,7 +90,7 @@ function updateCounter() {
 
 /* ===== Защитное чтение: три уровня проверки ===== */
 function defaultSettings() {
-  return { theme: "light", filter: "all", sort: "new" };
+  return { theme: "light", filter: "all" };
 }
 
 function prepareSettings(raw) {
@@ -99,7 +98,6 @@ function prepareSettings(raw) {
   if (raw === null || typeof raw !== "object") return result;
   if (raw.theme === "dark") result.theme = "dark";
   if (raw.filter === "week") result.filter = "week";
-  if (raw.sort === "due") result.sort = "due";
   return result;
 }
 
@@ -276,22 +274,10 @@ function visibleTasks() {
   });
 }
 
-/* Сравнение по сроку: близкие даты выше, записи без срока уходят в конец */
-function compareByDue(a, b) {
-  if (a.due === "" && b.due === "") return 0;
-  if (a.due === "") return 1;
-  if (b.due === "") return -1;
-  if (a.due < b.due) return -1;
-  if (a.due > b.due) return 1;
-  return 0;
-}
-
-/* Порядок карточек. slice() делает копию, чтобы не менять сам массив tasks */
+/* Порядок один: новые сверху. Записи добавляются в конец массива,
+   поэтому переворачиваем КОПИЮ через slice(), сам массив tasks не трогаем. */
 function orderedTasks() {
-  const shown = visibleTasks();
-  if (settings.sort === "due") return shown.slice().sort(compareByDue);
-  /* Новые записи добавляются в конец массива, поэтому переворачиваем копию */
-  return shown.slice().reverse();
+  return visibleTasks().slice().reverse();
 }
 
 function actionName(action) {
@@ -444,15 +430,6 @@ if (weekFilter !== null) {
   weekFilter.addEventListener("change", () => {
     if (weekFilter.checked === true) settings.filter = "week";
     else settings.filter = "all";
-    saveState();
-    renderBoard();
-  });
-}
-
-if (sortSelect !== null) {
-  sortSelect.addEventListener("change", () => {
-    if (sortSelect.value === "due") settings.sort = "due";
-    else settings.sort = "new";
     saveState();
     renderBoard();
   });
@@ -636,7 +613,6 @@ try {
     /* Шаг 4. Отрисовка */
     applyTheme(settings.theme);
     if (weekFilter !== null) weekFilter.checked = settings.filter === "week";
-    if (sortSelect !== null) sortSelect.value = settings.sort;
     updateCounter();
     showNote();
     renderBoard();
