@@ -19,8 +19,10 @@ const STUDY_TOPICS = [
 ];
 
 const TEXT_LIMIT = 320;
-const MAX_TITLE = 40;      /* предел символов в названии задачи */
-const NEAR_LIMIT = 35;     /* с этого числа счётчик становится красным */
+const MAX_TITLE = 40;
+const NEAR_LIMIT = 35;
+const URGENT_DAYS = 2;          /* меньше двух дней — задача важная */
+const MS_PER_DAY = 86400000;    /* столько миллисекунд в одних сутках */
 const LAST_RESORT_TIP = "Начни с самой сложной задачи, пока голова свежая.";
 
 /* ОТВЕТ НА ВОПРОС ЗАЛУ: здесь решается, в какую колонку попадёт карточка. */
@@ -29,10 +31,8 @@ const EMPTY_TEXT = "Пока пусто. Добавьте задачу в фор
 const EMPTY_WEEK_TEXT = "На этой неделе нет дел со сроком. Снимите галочку, чтобы увидеть все задачи.";
 
 let tasks = [];
-let settings = { theme: "light", filter: "all" };
+let settings = { theme: "light", filter: "all", sort: "new" };
 let noteMessage = "";
-
-/* Полный текст совета и признак, раскрыт ли он */
 let tipFull = "";
 let tipOpen = false;
 
@@ -49,6 +49,7 @@ const storageNote = document.querySelector("#storage-note");
 const themeButton = document.querySelector("#theme-toggle");
 const weekFilter = document.querySelector("#week-filter");
 const weekNote = document.querySelector("#week-note");
+const sortSelect = document.querySelector("#sort-mode");
 const hintText = document.querySelector("#hint-text");
 const hintTopic = document.querySelector("#hint-topic");
 const hintSource = document.querySelector("#hint-source");
@@ -79,7 +80,7 @@ function missingElements() {
   return missing;
 }
 
-/* ===== Счётчик символов в названии ===== */
+/* ===== Счётчик символов ===== */
 function updateCounter() {
   if (titleCount === null) return;
   const length = titleInput.value.length;
@@ -90,7 +91,7 @@ function updateCounter() {
 
 /* ===== Защитное чтение: три уровня проверки ===== */
 function defaultSettings() {
-  return { theme: "light", filter: "all" };
+  return { theme: "light", filter: "all", sort: "new" };
 }
 
 function prepareSettings(raw) {
@@ -98,6 +99,7 @@ function prepareSettings(raw) {
   if (raw === null || typeof raw !== "object") return result;
   if (raw.theme === "dark") result.theme = "dark";
   if (raw.filter === "week") result.filter = "week";
+  if (raw.sort === "due") result.sort = "due";
   return result;
 }
 
@@ -135,7 +137,6 @@ function readState() {
   return { tasks: list, settings: prepareSettings(data.settings) };
 }
 
-/* Отсутствующее поле получает значение по умолчанию, длинное название обрезается */
 function prepareTasks(list) {
   const result = [];
   for (const item of list) {
@@ -184,7 +185,7 @@ function applyTheme(theme) {
   }
 }
 
-/* ===== Даты строками YYYY-MM-DD ===== */
+/* ===== Даты строками YYYY-MM-DD в местном времени ===== */
 function toDateString(date) {
   const year = date.getFullYear();
   let month = String(date.getMonth() + 1);
@@ -210,6 +211,52 @@ function shortDate(text) {
   return parts[2] + "." + parts[1];
 }
 
+/* Из 2026-12-20 делаем 20.12.2026 */
+function prettyDate(text) {
+  const parts = text.split("-");
+  if (parts.length !== 3) return text;
+  return parts[2] + "." + parts[1] + "." + parts[0];
+}
+
+/* Сколько дней осталось до срока. Отрицательное число — срок уже прошёл. */
+function daysLeft(due) {
+  if (due === "") return null;
+  const parts = due.split("-");
+  if (parts.length !== 3) return null;
+  const year = Number(parts[0]);
+  const month = Number(parts[1]);
+  const day = Number(parts[2]);
+  if (Number.isNaN(year) || Number.isNaN(month) || Number.isNaN(day)) return null;
+  const today = new Date();
+  /* Обе даты берём на местную полночь, чтобы не поймать сдвиг часового пояса */
+  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const end = new Date(year, month - 1, day);
+  return Math.round((end.getTime() - start.getTime()) / MS_PER_DAY);
+}
+
+function leftText(left) {
+  if (left < 0) return "просрочено на " + (0 - left) + " дн.";
+  if (left === 0) return "сдать сегодня";
+  if (left === 1) return "сдать завтра";
+  return "осталось " + left + " дн.";
+}
+
+function dueText(due) {
+  if (due === "") return "Срок не указан";
+  const left = daysLeft(due);
+  if (left === null) return "Срок: " + prettyDate(due);
+  return "Сдать до " + prettyDate(due) + " · " + leftText(left);
+}
+
+/* Текст метки срочности; пустая строка — метка не нужна */
+function flagText(due) {
+  const left = daysLeft(due);
+  if (left === null) return "";
+  if (left < 0) return "Важно: срок уже прошёл";
+  if (left < URGENT_DAYS) return "Важно: срок скоро закончится";
+  return "";
+}
+
 function showWeekNote() {
   if (weekNote === null) return;
   if (settings.filter !== "week") {
@@ -229,9 +276,22 @@ function visibleTasks() {
   });
 }
 
-function dueText(due) {
-  if (due === "") return "Срок не указан";
-  return "Срок: " + due;
+/* Сравнение по сроку: близкие даты выше, записи без срока уходят в конец */
+function compareByDue(a, b) {
+  if (a.due === "" && b.due === "") return 0;
+  if (a.due === "") return 1;
+  if (b.due === "") return -1;
+  if (a.due < b.due) return -1;
+  if (a.due > b.due) return 1;
+  return 0;
+}
+
+/* Порядок карточек. slice() делает копию, чтобы не менять сам массив tasks */
+function orderedTasks() {
+  const shown = visibleTasks();
+  if (settings.sort === "due") return shown.slice().sort(compareByDue);
+  /* Новые записи добавляются в конец массива, поэтому переворачиваем копию */
+  return shown.slice().reverse();
 }
 
 function actionName(action) {
@@ -243,7 +303,7 @@ function actionName(action) {
 
 /* ===== Отрисовка доски ===== */
 function renderBoard() {
-  const shown = visibleTasks();
+  const shown = orderedTasks();
   let emptyMessage = EMPTY_TEXT;
   if (settings.filter === "week") emptyMessage = EMPTY_WEEK_TEXT;
 
@@ -264,6 +324,7 @@ function renderBoard() {
       return '<li class="card">' +
         '<h4 class="card-title"></h4>' +
         '<p class="card-due"></p>' +
+        '<p class="card-flag" hidden></p>' +
         '<div class="card-actions">' +
         '<button type="button" class="btn" data-action="todo">В очередь</button>' +
         '<button type="button" class="btn" data-action="doing">В работу</button>' +
@@ -279,6 +340,17 @@ function renderBoard() {
       cards[i].setAttribute("data-id", task.id);
       cards[i].querySelector(".card-title").textContent = task.title;
       cards[i].querySelector(".card-due").textContent = dueText(task.due);
+
+      /* Метка срочности и подсветка карточки */
+      const flag = flagText(task.due);
+      const flagNode = cards[i].querySelector(".card-flag");
+      if (flag !== "") {
+        flagNode.textContent = flag;
+        flagNode.hidden = false;
+        const left = daysLeft(task.due);
+        if (left !== null && left < 0) cards[i].classList.add("overdue");
+        else cards[i].classList.add("urgent");
+      }
 
       const buttons = cards[i].querySelectorAll("button");
       for (const button of buttons) {
@@ -311,7 +383,7 @@ function deleteTask(id) {
   renderBoard();
 }
 
-/* ===== Обработчики доски, формы, темы, фильтра ===== */
+/* ===== Обработчики ===== */
 if (boardGrid !== null) {
   boardGrid.addEventListener("click", (event) => {
     const button = event.target.closest("button[data-action]");
@@ -337,7 +409,6 @@ if (form !== null) {
       titleInput.focus();
       return;
     }
-    /* Второй слой проверки длины: первый — атрибут maxlength в разметке */
     if (title.length > MAX_TITLE) {
       showError("Название длиннее " + MAX_TITLE + " символов. Сократите его.");
       titleInput.focus();
@@ -378,6 +449,15 @@ if (weekFilter !== null) {
   });
 }
 
+if (sortSelect !== null) {
+  sortSelect.addEventListener("change", () => {
+    if (sortSelect.value === "due") settings.sort = "due";
+    else settings.sort = "new";
+    saveState();
+    renderBoard();
+  });
+}
+
 /* ===== Помощники для текста совета ===== */
 function pickRandom(list) {
   if (Array.isArray(list) === false) return null;
@@ -386,7 +466,6 @@ function pickRandom(list) {
   return list[index];
 }
 
-/* Обрезаем по последнему пробелу, чтобы не рвать слово */
 function shortText(text, limit) {
   if (text.length <= limit) return text;
   const cut = text.slice(0, limit);
@@ -395,7 +474,6 @@ function shortText(text, limit) {
   return cut.slice(0, lastSpace) + "…";
 }
 
-/* Показываем совет: короткий или полный, кнопка появляется только когда есть что раскрывать */
 function paintTip() {
   if (hintText === null) return;
   if (tipOpen === true) hintText.textContent = tipFull;
@@ -439,7 +517,6 @@ function pickExtract(data) {
   if (data === null || typeof data !== "object") return "";
   if (data.query === null || typeof data.query !== "object") return "";
   if (data.query.pages === null || typeof data.query.pages !== "object") return "";
-  /* Страницы лежат объектом с числовым ключом, берём первый ключ */
   const keys = Object.keys(data.query.pages);
   if (keys.length === 0) return "";
   const page = data.query.pages[keys[0]];
@@ -448,7 +525,6 @@ function pickExtract(data) {
   return page.extract.trim();
 }
 
-/* Запасной русский совет из нашего файла, если API недоступен */
 async function loadLocalTip() {
   let item = null;
   try {
@@ -473,7 +549,6 @@ async function loadLocalTip() {
     "https://ru.wikipedia.org");
 }
 
-/* Главный запрос: случайная статья о приёме учёбы из русской Википедии */
 async function loadStudyTip() {
   const topic = pickRandom(STUDY_TOPICS);
   showTip("Википедия", "Загружаем приём учёбы…", "Запрос к внешнему API.",
@@ -481,7 +556,6 @@ async function loadStudyTip() {
 
   let text = "";
   try {
-    /* encodeURIComponent превращает русские буквы и пробелы в безопасный адрес */
     const url = WIKI_API + "?action=query&format=json&origin=*" +
       "&prop=extracts&exintro=1&explaintext=1&redirects=1&titles=" + encodeURIComponent(topic);
     const response = await fetch(url);
@@ -502,7 +576,7 @@ async function loadStudyTip() {
     WIKI_PAGE + encodeURIComponent(topic));
 }
 
-/* ===== Второй сервис курса: английский совет по кнопке ===== */
+/* ===== Второй сервис курса ===== */
 function pickAdvice(data) {
   if (data === null || typeof data !== "object") return "";
   if (data.slip === null || typeof data.slip !== "object") return "";
@@ -562,6 +636,7 @@ try {
     /* Шаг 4. Отрисовка */
     applyTheme(settings.theme);
     if (weekFilter !== null) weekFilter.checked = settings.filter === "week";
+    if (sortSelect !== null) sortSelect.value = settings.sort;
     updateCounter();
     showNote();
     renderBoard();
