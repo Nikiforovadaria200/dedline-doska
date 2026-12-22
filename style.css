@@ -160,30 +160,81 @@ main.wrap { padding-top: var(--gap); padding-bottom: var(--gap); display: grid; 
   gap: var(--gap);
 }
 
+/* Заголовок и инструменты прижаты к одной нижней линии */
 .panel-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 12px;
 }
 
-/* Фильтр и сортировка: на телефоне столбиком, на широком экране рядом */
-.board-tools { display: grid; gap: 10px; min-width: 0; }
-.filter-box { display: grid; gap: 2px; justify-items: start; min-width: 0; }
-.filter { display: flex; align-items: center; gap: 8px; }
-.filter input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); flex-shrink: 0; }
-.filter label { font-size: 15px; }
-.sort-box { display: grid; gap: 4px; min-width: 0; }
-.sort-box label { color: var(--muted); font-size: 15px; }
+/* ДВА ОДИНАКОВЫХ ИНСТРУМЕНТА: равные колонки, одинаковая высота controls */
+.board-tools {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  align-items: end;
+  min-width: 0;
+  flex: 1 1 320px;
+  max-width: 480px;
+}
+
+.tool { display: grid; gap: 4px; min-width: 0; }
+.tool-label { color: var(--muted); font-size: 15px; }
+
+/* Общий вид обоих контролов: одна высота, одна обводка, одно скругление */
+.tool-control {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  font-size: 16px;
+  font-family: inherit;
+  color: var(--ink);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+/* Фильтр-плашка: клик по всей плашке переключает галочку */
+.tool-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  cursor: pointer;
+  transition: transform 140ms ease, opacity 140ms ease;
+}
+.tool-check:hover {
+  border-color: var(--accent);
+  background-color: var(--surface-2);
+  box-shadow: 0 0 0 3px var(--glow);
+}
+.tool-check:active { transform: scale(0.99); }
+.tool-check input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); flex-shrink: 0; }
+.tool-check span { overflow-wrap: break-word; }
+
+select.tool-control { padding: 0 12px; cursor: pointer; }
+select.tool-control:hover { border-color: var(--accent); background-color: var(--surface-2); }
+
+/* Пояснения под рядом инструментов, чтобы не перекашивали высоту */
+.board-notes { display: grid; gap: 4px; }
 
 .note { color: var(--muted); font-size: 14px; overflow-wrap: break-word; }
 .note:empty { display: none; }
 .error { color: var(--danger); font-size: 15px; min-height: 22px; }
 .problem { color: var(--danger); font-size: 15px; font-weight: bold; }
 
-/* Блок приёма учёбы */
-.hint-actions { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+/* Блок приёма учёбы: две равные кнопки */
+.hint-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 300px;
+  max-width: 420px;
+}
 #hint-text { font-size: 17px; overflow-wrap: break-word; }
 .hint-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .hint-link { color: var(--accent); font-size: 15px; }
@@ -267,8 +318,10 @@ main.wrap { padding-top: var(--gap); padding-bottom: var(--gap); display: grid; 
 .card-due { color: var(--muted); font-size: 14px; overflow-wrap: break-word; }
 .card-flag { color: var(--urgent); font-size: 13px; font-weight: bold; }
 .card.overdue .card-flag { color: var(--overdue); }
-.card-actions { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
-.card-actions .btn { flex-grow: 1; min-width: 84px; padding: 0 10px; font-size: 15px; }
+
+/* Четыре кнопки карточки — ровная сетка 2×2, все одной ширины */
+.card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-width: 0; }
+.card-actions .btn { padding: 0 8px; font-size: 15px; }
 
 /* Микроанимация 3: появление */
 @keyframes card-in {
@@ -279,6 +332,7 @@ main.wrap { padding-top: var(--gap); padding-bottom: var(--gap); display: grid; 
 /* Кнопки не ниже 44px */
 .btn {
   min-height: 44px;
+  min-width: 0;
   padding: 0 14px;
   font-size: 16px;
   font-family: inherit;
@@ -355,7 +409,7 @@ main.wrap { padding-top: var(--gap); padding-bottom: var(--gap); display: grid; 
 .form-row .btn { width: 100%; }
 
 /* Поля: min-width: 0 и max-width не дают вылезти за границу панели */
-input[type="text"], input[type="date"], select {
+input[type="text"], input[type="date"] {
   width: 100%;
   max-width: 100%;
   min-width: 0;
@@ -379,7 +433,7 @@ input[type="date"] {
 /* Внутренний текст даты в Safari прижимаем к левому краю */
 ::-webkit-date-and-time-value { text-align: left; }
 
-input[type="text"]:hover, input[type="date"]:hover, select:hover { border-color: var(--accent); }
+input[type="text"]:hover, input[type="date"]:hover { border-color: var(--accent); }
 
 /* Подвал: всё по центру, год под школой */
 .site-footer {
@@ -406,12 +460,13 @@ input[type="text"]:hover, input[type="date"]:hover, select:hover { border-color:
 .footer-school { color: var(--muted); font-size: 15px; }
 .footer-year { color: var(--muted); font-size: 14px; }
 
-/* От 700px поля и кнопка в ряд, фильтр и сортировка рядом */
+/* От 700px: инструменты и кнопки совета в две равные колонки, форма в ряд */
 @media (min-width: 700px) {
+  .board-tools { grid-template-columns: 1fr 1fr; }
+  .hint-actions { grid-template-columns: 1fr 1fr; }
   .form-row { grid-template-columns: 2fr 1fr auto; align-items: end; }
   .form-row .btn { width: auto; }
   .header-inner { padding-top: 26px; padding-bottom: 26px; }
-  .board-tools { grid-template-columns: auto auto; align-items: start; gap: var(--gap); }
 }
 
 /* От 900px три колонки статусов в ряд */
@@ -426,4 +481,6 @@ input[type="text"]:hover, input[type="date"]:hover, select:hover { border-color:
   .btn { transition: none; }
   .btn:hover { transform: none; }
   .btn:active { transform: none; }
+  .tool-check { transition: none; }
+  .tool-check:active { transform: none; }
 }
